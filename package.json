@@ -1,7 +1,7 @@
 {
   "name": "youngcha",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "영차 YOUNGCHA — 종목별 구조대(주주 단체 채팅)와 쉬운 말 주식 나침반을 한 앱에 담은 서비스의 뼈대",
   "scripts": {
@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.api.json",
     "typecheck:app": "tsc --noEmit",
     "typecheck:api": "tsc -p tsconfig.api.json",
-    "verify": "python3 scripts/verify.py"
+    "verify": "python3 scripts/verify.py",
+    "test:floor": "node scripts/test_floor_tier.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.544.0",

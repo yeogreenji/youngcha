@@ -7,11 +7,12 @@ import type { Crew } from '../types';
  *    실제 이용자 수나 실제 시세가 아닙니다. (지침 Ⅴ: 가상의 이용자 수를 실제 정보로 표시하지 않는다)
  *    실제 연결은 src/api/client.ts의 미연결 지점을 채우면서 교체합니다.
  *
- * 층 단위(floorUnit)만은 실제 종목 특성에 맞춘 '설정값'입니다.
- *  · SK하이닉스·삼성전자·NAVER·카카오: 1층 = 1,000원
- *  · 현대차: 1층 = 10,000원
- *  · 미국 종목: 1층 = 1달러
- * 배지 예시(68층·70층 등)도 이 단위와 맞춰 두었습니다.
+ * 층 단위(floorUnit)는 기준가(refPrice)의 가격대 구간에서 정해집니다. (src/lib/floorTier.ts)
+ *  · 기준가는 화면 확인용 샘플이며 실시세가 아닙니다.
+ *  · 구간표: 동전주(1천원 미만 10원/층) · 1천~5천원 100원 · 5천~2만원 500원 · 2만~10만원 2천원 ·
+ *    10만~50만원 1만원 · 50만원 이상 5만원 / 미국은 1달러 미만 5센트 · 1~5달러 25센트 · 5~25달러 1달러 ·
+ *    25~100달러 5달러 · 100~500달러 20달러 · 500달러 이상 100달러
+ *  · 배지 예시(12층·13층 등)도 이 단위와 맞춰 두었습니다.
  */
 export const crews: Crew[] = [
   {
@@ -21,15 +22,16 @@ export const crews: Crew[] = [
     market: 'KR',
     sector: { ko: '반도체', en: 'Semiconductors' },
     currency: 'KRW',
-    floorUnit: 1000,
+    refPrice: 650000,
+    floorUnit: 50000,
     character: 'bear',
     tone: 'green',
     membersSample: 1284,
     onlineSample: 96,
     rooms: 3,
     lastMessage: {
-      ko: '오늘 21층까지 내려왔네요. 다들 저녁 드셨어요?',
-      en: 'We slipped to the 21st floor today. Everyone had dinner?',
+      ko: '오늘 12층까지 내려왔네요. 다들 저녁 드셨어요?',
+      en: 'We slipped to the 12th floor today. Everyone had dinner?',
     },
     lastActivityMinutes: 3,
     summary: {
@@ -37,7 +39,7 @@ export const crews: Crew[] = [
       en: 'Many here bought near the high. Mostly floor talk and cheers.',
     },
     aliases: ['하이닉스', '하닉', 'hynix', '000660'],
-    badgeSamples: [{ type: 'floor', floor: 21 }, { type: 'floor', floor: 22 }, { type: 'done' }],
+    badgeSamples: [{ type: 'floor', floor: 12 }, { type: 'floor', floor: 13 }, { type: 'done' }],
   },
   {
     id: 'samsung',
@@ -46,7 +48,8 @@ export const crews: Crew[] = [
     market: 'KR',
     sector: { ko: '반도체·가전', en: 'Semiconductors & devices' },
     currency: 'KRW',
-    floorUnit: 1000,
+    refPrice: 120000,
+    floorUnit: 10000,
     character: 'rabbit',
     tone: 'blue',
     membersSample: 2417,
@@ -62,7 +65,7 @@ export const crews: Crew[] = [
       en: 'The biggest crew. Beginner questions are welcome here.',
     },
     aliases: ['삼전', '삼성', 'samsung', '005930'],
-    badgeSamples: [{ type: 'floor', floor: 68 }, { type: 'floor', floor: 70 }, { type: 'done' }],
+    badgeSamples: [{ type: 'floor', floor: 11 }, { type: 'floor', floor: 12 }, { type: 'done' }],
   },
   {
     id: 'tesla',
@@ -71,7 +74,8 @@ export const crews: Crew[] = [
     market: 'US',
     sector: { ko: '전기차', en: 'Electric vehicles' },
     currency: 'USD',
-    floorUnit: 1,
+    refPrice: 400,
+    floorUnit: 20,
     character: 'cat',
     tone: 'rose',
     membersSample: 986,
@@ -87,7 +91,7 @@ export const crews: Crew[] = [
       en: 'Busiest during US market hours. FX talk shows up too.',
     },
     aliases: ['테슬라', 'tsla', 'tesla'],
-    badgeSamples: [{ type: 'floor', floor: 412 }, { type: 'floor', floor: 430 }, { type: 'rookie' }],
+    badgeSamples: [{ type: 'floor', floor: 20 }, { type: 'floor', floor: 21 }, { type: 'rookie' }],
   },
   {
     id: 'nvidia',
@@ -96,7 +100,8 @@ export const crews: Crew[] = [
     market: 'US',
     sector: { ko: '반도체', en: 'Semiconductors' },
     currency: 'USD',
-    floorUnit: 1,
+    refPrice: 180,
+    floorUnit: 20,
     character: 'hamster',
     tone: 'green',
     membersSample: 1733,
@@ -112,7 +117,7 @@ export const crews: Crew[] = [
       en: 'Chat spikes in earnings season. Lots of news links.',
     },
     aliases: ['엔비디아', '엔비', 'nvda', 'nvidia'],
-    badgeSamples: [{ type: 'floor', floor: 178 }, { type: 'floor', floor: 195 }, { type: 'done' }],
+    badgeSamples: [{ type: 'floor', floor: 8 }, { type: 'floor', floor: 9 }, { type: 'done' }],
   },
   {
     id: 'naver',
@@ -121,7 +126,8 @@ export const crews: Crew[] = [
     market: 'KR',
     sector: { ko: '인터넷', en: 'Internet' },
     currency: 'KRW',
-    floorUnit: 1000,
+    refPrice: 250000,
+    floorUnit: 10000,
     character: 'hamster',
     tone: 'green',
     membersSample: 412,
@@ -137,7 +143,7 @@ export const crews: Crew[] = [
       en: 'A calm room. Often dividend and long-hold talk.',
     },
     aliases: ['네이버', 'naver', '035420'],
-    badgeSamples: [{ type: 'floor', floor: 215 }, { type: 'rookie' }],
+    badgeSamples: [{ type: 'floor', floor: 21 }, { type: 'rookie' }],
   },
   {
     id: 'kakao',
@@ -146,7 +152,8 @@ export const crews: Crew[] = [
     market: 'KR',
     sector: { ko: '인터넷', en: 'Internet' },
     currency: 'KRW',
-    floorUnit: 1000,
+    refPrice: 50000,
+    floorUnit: 2000,
     character: 'rabbit',
     tone: 'amber',
     membersSample: 538,
@@ -162,7 +169,7 @@ export const crews: Crew[] = [
       en: 'Many long-time holders. Self-deprecating jokes welcome.',
     },
     aliases: ['카카오', 'kakao', '035720'],
-    badgeSamples: [{ type: 'floor', floor: 48 }, { type: 'floor', floor: 55 }],
+    badgeSamples: [{ type: 'floor', floor: 24 }, { type: 'floor', floor: 27 }],
   },
   {
     id: 'apple',
@@ -171,7 +178,8 @@ export const crews: Crew[] = [
     market: 'US',
     sector: { ko: '소비자 전자', en: 'Consumer electronics' },
     currency: 'USD',
-    floorUnit: 1,
+    refPrice: 270,
+    floorUnit: 20,
     character: 'cat',
     tone: 'blue',
     membersSample: 1205,
@@ -187,7 +195,7 @@ export const crews: Crew[] = [
       en: 'Lots of long-term holders. Dividends and product calendar.',
     },
     aliases: ['애플', 'apple', 'aapl'],
-    badgeSamples: [{ type: 'floor', floor: 232 }, { type: 'done' }],
+    badgeSamples: [{ type: 'floor', floor: 11 }, { type: 'done' }],
   },
   {
     id: 'hyundai',
@@ -196,6 +204,7 @@ export const crews: Crew[] = [
     market: 'KR',
     sector: { ko: '자동차', en: 'Automobiles' },
     currency: 'KRW',
+    refPrice: 250000,
     floorUnit: 10000,
     character: 'bear',
     tone: 'amber',

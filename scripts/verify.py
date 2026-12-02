@@ -119,7 +119,7 @@ def main() -> int:
             page.click("[data-testid='crew-samsung']")
             page.get_by_text("샘플 대화 · 실제 DB 미연결").first.wait_for(timeout=5000)
             check("구조대 입장·샘플 대화 안내", page.get_by_text("샘플 대화 · 실제 DB 미연결").first.is_visible())
-            check("층 배지 표시", page.get_by_text("68층").first.is_visible())
+            check("층 배지 표시", page.get_by_text("11층").first.is_visible())
             page.screenshot(path=str(OUT / "02-chat-desktop.png"), full_page=False)
 
             # 메모 전송 (이 기기 저장)
@@ -130,15 +130,15 @@ def main() -> int:
 
             # 계산기
             page.click("[data-testid='tool-calculator']")
-            page.fill("[data-testid='calc-avg']", "70000")
+            page.fill("[data-testid='calc-avg']", "200000")
             page.fill("[data-testid='calc-shares']", "10")
-            page.fill("[data-testid='calc-current']", "63000")
+            page.fill("[data-testid='calc-current']", "180000")
             page.wait_for_timeout(350)
             pnl = page.locator("[data-testid='calc-pnl']").inner_text()
             floors = page.locator("[data-testid='calc-floors']").inner_text()
             check("계산기 수익률 -10.00%", pnl.strip() == "-10.00%", pnl.strip())
-            check("계산기 남은 층 7층", floors.strip().startswith("7"), floors.strip())
-            check("계산기 원금 표시", page.get_by_text("700,000").first.is_visible())
+            check("계산기 남은 층 2층(삼성전자 1층=1만원)", floors.strip().startswith("2"), floors.strip())
+            check("계산기 원금 표시", page.get_by_text("2,000,000").first.is_visible())
             page.screenshot(path=str(OUT / "03-calculator-desktop.png"), full_page=False)
 
             # 마음 보호 모드
@@ -196,12 +196,12 @@ def main() -> int:
             mpage.click("[data-testid='open-tools']")
             mpage.wait_for_timeout(500)
             mpage.click("[data-testid='tool-calculator']")
-            mpage.fill("[data-testid='calc-avg']", "21400")
+            mpage.fill("[data-testid='calc-avg']", "650000")
             mpage.fill("[data-testid='calc-shares']", "10")
-            mpage.fill("[data-testid='calc-current']", "19900")
+            mpage.fill("[data-testid='calc-current']", "540000")
             mpage.wait_for_timeout(300)
             m_floors = mpage.locator("[data-testid='calc-floors']").inner_text()
-            check("모바일 계산기 2층", m_floors.strip().startswith("2"), m_floors.strip())
+            check("모바일 계산기 3층(SK하이닉스 1층=5만원)", m_floors.strip().startswith("3"), m_floors.strip())
             mpage.screenshot(path=str(OUT / "07-calculator-mobile.png"), full_page=False)
 
             mobile.close()

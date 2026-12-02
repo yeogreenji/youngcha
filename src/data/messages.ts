@@ -10,9 +10,9 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-1',
     crewId: 'sk-hynix',
-    author: '21층곰돌',
+    author: '12층곰돌',
     character: 'bear',
-    badge: { type: 'floor', floor: 21 },
+    badge: { type: 'floor', floor: 12 },
     time: '20:58',
     kind: 'system',
     text: { ko: '3번 방이 새로 열렸어요. 자리가 비어 있습니다.', en: 'Room 3 just opened. Seats available.' },
@@ -20,14 +20,14 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-2',
     crewId: 'sk-hynix',
-    author: '21층곰돌',
+    author: '12층곰돌',
     character: 'bear',
-    badge: { type: 'floor', floor: 21 },
+    badge: { type: 'floor', floor: 12 },
     time: '21:02',
     kind: 'chat',
     text: {
-      ko: '오늘 21층까지 내려왔네요. 다들 저녁은 드셨어요?',
-      en: 'Down to the 21st floor today. Everyone had dinner?',
+      ko: '오늘 12층까지 내려왔네요. 다들 저녁은 드셨어요?',
+      en: 'Down to the 12th floor today. Everyone had dinner?',
     },
     reactions: [{ emoji: '🙌', count: 12 }],
   },
@@ -36,12 +36,12 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'sk-hynix',
     author: '버티는토끼',
     character: 'rabbit',
-    badge: { type: 'floor', floor: 22 },
+    badge: { type: 'floor', floor: 13 },
     time: '21:03',
     kind: 'chat',
     text: {
-      ko: '저는 22층인데 오늘은 그냥 라면 먹고 잤어요. 층수는 내일 다시 보려고요.',
-      en: "I'm on 22. Instant noodles and sleep tonight — floors can wait until tomorrow.",
+      ko: '저는 13층인데 오늘은 그냥 라면 먹고 잤어요. 층수는 내일 다시 보려고요.',
+      en: "I'm on 13. Instant noodles and sleep tonight — floors can wait until tomorrow.",
     },
   },
   {
@@ -77,14 +77,14 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-6',
     crewId: 'sk-hynix',
-    author: '21층곰돌',
+    author: '12층곰돌',
     character: 'bear',
-    badge: { type: 'floor', floor: 21 },
+    badge: { type: 'floor', floor: 12 },
     time: '21:07',
     kind: 'chat',
     text: {
-      ko: '네, 이 방은 1층이 1,000원이에요. 평단가 21,000원이면 21층이에요. 공개는 안 해도 돼요!',
-      en: 'Yes — here one floor is 1,000 won. A 21,000 won average is the 21st floor. You never have to share it!',
+      ko: '네, 이 방은 1층이 50,000원이에요. 평단가 600,000원이면 12층이에요. 공개는 안 해도 돼요!',
+      en: 'Yes — here one floor is 50,000 won. A 600,000 won average is the 12th floor. You never have to share it!',
     },
   },
   {
@@ -92,7 +92,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'sk-hynix',
     author: '저녁먹고온곰',
     character: 'bear',
-    badge: { type: 'floor', floor: 23 },
+    badge: { type: 'floor', floor: 14 },
     time: '21:09',
     kind: 'chat',
     text: {
@@ -105,12 +105,12 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'sk-hynix',
     author: '느긋한냥',
     character: 'cat',
-    badge: { type: 'floor', floor: 22 },
+    badge: { type: 'floor', floor: 13 },
     time: '21:11',
     kind: 'chat',
     text: {
-      ko: '오늘은 여기까지. 다들 내일도 무사히 22층에서 봐요.',
-      en: 'Calling it a night. See you on 22 tomorrow, safely.',
+      ko: '오늘은 여기까지. 다들 내일도 무사히 13층에서 봐요.',
+      en: 'Calling it a night. See you on 13 tomorrow, safely.',
     },
     reactions: [{ emoji: '🌙', count: 9 }],
   },
@@ -121,7 +121,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'samsung',
     author: '1번방지기',
     character: 'rabbit',
-    badge: { type: 'floor', floor: 68 },
+    badge: { type: 'floor', floor: 11 },
     time: '20:41',
     kind: 'system',
     text: { ko: '1번 방 정원(20명)이 찼어요. 2번 방으로 이동해 주세요.', en: 'Room 1 is full (20). Please move to room 2.' },
@@ -131,7 +131,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'samsung',
     author: '1번방지기',
     character: 'rabbit',
-    badge: { type: 'floor', floor: 68 },
+    badge: { type: 'floor', floor: 11 },
     time: '20:42',
     kind: 'chat',
     text: {
@@ -144,7 +144,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'samsung',
     author: '차분한곰',
     character: 'bear',
-    badge: { type: 'floor', floor: 70 },
+    badge: { type: 'floor', floor: 12 },
     time: '20:44',
     kind: 'chat',
     text: {
@@ -171,7 +171,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'samsung',
     author: '차분한곰',
     character: 'bear',
-    badge: { type: 'floor', floor: 70 },
+    badge: { type: 'floor', floor: 12 },
     time: '20:49',
     kind: 'chat',
     text: {
@@ -188,8 +188,8 @@ export const chatMessages: ChatMessage[] = [
     time: '20:53',
     kind: 'chat',
     text: {
-      ko: '저는 68층에서 3년 있었어요. 기록해 두면 나중에 웃으면서 볼 날이 와요.',
-      en: 'I sat on the 68th floor for three years. One day you’ll laugh reading this.',
+      ko: '저는 11층에서 3년 있었어요. 기록해 두면 나중에 웃으면서 볼 날이 와요.',
+      en: 'I sat on the 11th floor for three years. One day you’ll laugh reading this.',
     },
     reactions: [{ emoji: '📝', count: 7 }],
   },
@@ -200,7 +200,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'tesla',
     author: '밤샘냥',
     character: 'cat',
-    badge: { type: 'floor', floor: 412 },
+    badge: { type: 'floor', floor: 20 },
     time: '23:12',
     kind: 'chat',
     text: {
@@ -214,7 +214,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'tesla',
     author: '환율에우는곰',
     character: 'bear',
-    badge: { type: 'floor', floor: 430 },
+    badge: { type: 'floor', floor: 21 },
     time: '23:14',
     kind: 'chat',
     text: {
@@ -240,7 +240,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'tesla',
     author: '밤샘냥',
     character: 'cat',
-    badge: { type: 'floor', floor: 412 },
+    badge: { type: 'floor', floor: 20 },
     time: '23:18',
     kind: 'chat',
     text: {
@@ -255,7 +255,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'nvidia',
     author: '실적기다리는햄',
     character: 'hamster',
-    badge: { type: 'floor', floor: 178 },
+    badge: { type: 'floor', floor: 8 },
     time: '22:05',
     kind: 'chat',
     text: {
@@ -281,7 +281,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'nvidia',
     author: '차트보는냥',
     character: 'cat',
-    badge: { type: 'floor', floor: 195 },
+    badge: { type: 'floor', floor: 9 },
     time: '22:10',
     kind: 'chat',
     text: {
@@ -296,7 +296,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'naver',
     author: '배당햄찌',
     character: 'hamster',
-    badge: { type: 'floor', floor: 215 },
+    badge: { type: 'floor', floor: 21 },
     time: '19:32',
     kind: 'chat',
     text: {
@@ -309,7 +309,7 @@ export const chatMessages: ChatMessage[] = [
     crewId: 'naver',
     author: '천천히토끼',
     character: 'rabbit',
-    badge: { type: 'floor', floor: 222 },
+    badge: { type: 'floor', floor: 22 },
     time: '19:40',
     kind: 'chat',
     text: {
@@ -322,9 +322,9 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'kk-1',
     crewId: 'kakao',
-    author: '48층토끼',
+    author: '24층토끼',
     character: 'rabbit',
-    badge: { type: 'floor', floor: 48 },
+    badge: { type: 'floor', floor: 24 },
     time: '20:12',
     kind: 'chat',
     text: {
@@ -335,9 +335,9 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'kk-2',
     crewId: 'kakao',
-    author: '55층곰',
+    author: '27층곰',
     character: 'bear',
-    badge: { type: 'floor', floor: 55 },
+    badge: { type: 'floor', floor: 27 },
     time: '20:15',
     kind: 'chat',
     text: {
@@ -364,9 +364,9 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ap-2',
     crewId: 'apple',
-    author: '232층햄',
+    author: '11층햄',
     character: 'hamster',
-    badge: { type: 'floor', floor: 232 },
+    badge: { type: 'floor', floor: 11 },
     time: '21:44',
     kind: 'chat',
     text: {

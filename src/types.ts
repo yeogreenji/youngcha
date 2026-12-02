@@ -25,7 +25,12 @@ export interface Crew {
   market: Market;
   sector: Localized;
   currency: Currency;
-  /** 1층에 해당하는 가격. 종목·통화마다 다릅니다. (지침 PROJECT 02) */
+  /**
+   * 층 단위를 정하는 기준가. 샘플 단계에서는 화면 확인용 값이며 실시세가 아닙니다.
+   * 실제 연결 뒤에는 분기마다 다시 보고 정합니다. (src/lib/floorTier.ts)
+   */
+  refPrice: number;
+  /** 1층에 해당하는 가격. 기준가의 가격대 구간(floorTier)에서 정해진 값과 같아야 합니다. */
   floorUnit: number;
   character: CharacterId;
   tone: Tone;
