@@ -36,4 +36,24 @@ export const newsBriefs: NewsBrief[] = [
     ],
     sample: true,
   },
+  {
+    id: 'news-4',
+    topic: { ko: '실적 발표', en: 'Earnings season' },
+    lines: [
+      { ko: '실적 발표 전후로는 가격이 크게 움직이는 날이 많아요.', en: 'Prices often swing hard around earnings releases.' },
+      { ko: '숫자가 좋아도 시장이 기대한 만큼이 아니면 내려갈 수 있어요.', en: 'Even good numbers can fall if the market expected more.' },
+      { ko: '발표 당일에는 평단가 계산보다 마음 보호 모드가 더 도움이 될 수 있어요.', en: 'On release day, Mind Guard may help more than recalculating your average.' },
+    ],
+    sample: true,
+  },
+  {
+    id: 'news-5',
+    topic: { ko: '가격이 낮은 종목', en: 'Low-priced stocks' },
+    lines: [
+      { ko: '가격이 낮은 종목은 몇십 원만 움직여도 비율로는 크게 움직일 수 있어요.', en: 'A low-priced stock can move a lot in percent with just a few won.' },
+      { ko: '그래서 동전주는 1층 단위를 작게 잡아, 하루 움직임이 몇 층인지 보이게 했어요.', en: 'That is why penny stocks use a smaller floor unit, so a day’s move shows up in floors.' },
+      { ko: '값이 낮다고 안전한 건 아니에요. 거래가 적은 종목은 팔고 싶을 때 안 팔릴 수도 있어요.', en: 'Cheap is not safe. Thinly traded stocks may not sell when you want.' },
+    ],
+    sample: true,
+  },
 ];

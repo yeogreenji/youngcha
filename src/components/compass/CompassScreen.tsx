@@ -179,6 +179,19 @@ export function CompassScreen({
             </p>
           </section>
 
+          {/* 신호 읽는 순서 */}
+          <section aria-labelledby="howto-title" data-testid="compass-howto">
+            <SectionTitle className="px-0.5">
+              <span id="howto-title">{t('compass.howto.title')}</span>
+            </SectionTitle>
+            <ol className="space-y-1 rounded-md border border-line bg-surface p-2.5 text-[10.5px] leading-relaxed text-ink-soft">
+              <li>{t('compass.howto.s1')}</li>
+              <li>{t('compass.howto.s2')}</li>
+              <li>{t('compass.howto.s3')}</li>
+              <li>{t('compass.howto.s4')}</li>
+            </ol>
+          </section>
+
           {/* 배지 읽는 법 */}
           <section aria-labelledby="legend-title">
             <SectionTitle className="px-0.5">

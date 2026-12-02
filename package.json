@@ -1,7 +1,7 @@
 {
   "name": "youngcha",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "영차 YOUNGCHA — 종목별 구조대(주주 단체 채팅)와 쉬운 말 주식 나침반을 한 앱에 담은 서비스의 뼈대",
   "scripts": {

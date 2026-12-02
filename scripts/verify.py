@@ -138,6 +138,7 @@ def main() -> int:
             floors = page.locator("[data-testid='calc-floors']").inner_text()
             check("계산기 수익률 -10.00%", pnl.strip() == "-10.00%", pnl.strip())
             check("계산기 남은 층 2층(삼성전자 1층=1만원)", floors.strip().startswith("2"), floors.strip())
+            check("계산기 읽는 법 안내", page.locator("[data-testid='calc-guide']").count() == 1)
             check("계산기 원금 표시", page.get_by_text("2,000,000").first.is_visible())
             page.screenshot(path=str(OUT / "03-calculator-desktop.png"), full_page=False)
 
@@ -158,6 +159,7 @@ def main() -> int:
             check("탭 전환 — 주식 나침반", page.get_by_text("오늘의 쉬운 신호").first.is_visible())
             check("신호 배지 표시", page.get_by_text("매수 검토").first.is_visible())
             check("시세 미연결 표시", page.get_by_text("실시간 시세 미연결").first.is_visible())
+            check("나침반 신호 읽는 순서 안내", page.locator("[data-testid='compass-howto']").is_visible())
             page.screenshot(path=str(OUT / "04-compass-desktop.png"), full_page=False)
 
             # 영어 전환

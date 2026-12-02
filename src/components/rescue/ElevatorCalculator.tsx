@@ -103,6 +103,18 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
         {t('calc.floorUnit', { unit: unitLabel })}
       </p>
 
+      <details className="mt-2 rounded-md border border-line bg-surface-2 px-2.5 py-1.5" data-testid="calc-guide">
+        <summary className="cursor-pointer text-[11px] font-bold text-ink-soft">{t('calc.guide.title')}</summary>
+        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[10.5px] leading-relaxed text-ink-muted">
+          <li>{t('calc.guide.s1')}</li>
+          <li>{t('calc.guide.s2')}</li>
+          <li>{t('calc.guide.s3')}</li>
+          <li>{t('calc.guide.example')}</li>
+          <li>{t('calc.guide.tier')}</li>
+          <li>{t('calc.guide.limit')}</li>
+        </ul>
+      </details>
+
       <div className="mt-2.5 grid grid-cols-2 gap-2">
         {field('calc-avg', t('calc.avg'), avgInput, setAvgInput, { testId: 'calc-avg' })}
         {field('calc-shares', t('calc.shares'), sharesInput, setSharesInput, {
