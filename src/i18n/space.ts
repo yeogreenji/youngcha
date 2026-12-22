@@ -36,7 +36,7 @@ export const S = {
   close: s('닫기', 'Close'),
   createTitle: s('새 행성 개척', 'Found a new planet'),
   name: s('종목명', 'Stock name'),
-  krManual: s('한국 종목은 아직 목록 연결 전이라 이름을 직접 적어요.', 'Korean names are typed by hand for now.'),
+  krManual: s('아직 종목 목록과 연결되지 않아 이름을 직접 적어요.', 'Type the name by hand for now.'),
   price: s('지금 주가(대략)', 'Rough current price'),
   priceHelp: s('엘리베이터 한 층의 크기를 정할 때만 써요.', 'Only used to size one floor.'),
   founder: s('깃발에 적을 이름', 'Name on the flag'),
