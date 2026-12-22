@@ -1,4 +1,5 @@
 import type { Crew } from '../types';
+import { readStored } from '../lib/storage';
 
 /**
  * 종목별 구조대 — 샘플 데이터
@@ -225,14 +226,19 @@ export const crews: Crew[] = [
   },
 ];
 
-export function findCrew(id: string | null): Crew | undefined {
-  if (!id) return undefined;
-  return crews.find((crew) => crew.id === id);
+/** 기본 구조대 + 이 기기에서 개척한 행성 */
+export function allCrews(): Crew[] {
+  return [...crews, ...readStored<Crew[]>('space:crews', [])];
 }
 
-export function searchCrews(query: string, market: 'ALL' | 'KR' | 'US'): Crew[] {
+export function findCrew(id: string | null): Crew | undefined {
+  if (!id) return undefined;
+  return allCrews().find((crew) => crew.id === id);
+}
+
+export function searchCrews(query: string, market: 'ALL' | 'KR' | 'US', from: Crew[] = allCrews()): Crew[] {
   const normalized = query.trim().toLowerCase();
-  return crews.filter((crew) => {
+  return from.filter((crew) => {
     if (market !== 'ALL' && crew.market !== market) return false;
     if (!normalized) return true;
     return (

@@ -44,10 +44,10 @@ export const en: Dict = {
   'api.status.ok': 'API online · sample mode',
   'api.status.off': 'API offline · screen only',
 
-  'char.rabbit': 'Rabbit crew',
-  'char.bear': 'Bear crew',
-  'char.hamster': 'Hamster crew',
-  'char.cat': 'Cat crew',
+  'char.rabbit': 'Blue crew',
+  'char.bear': 'Orange crew',
+  'char.hamster': 'Yellow crew',
+  'char.cat': 'Green crew',
 
   'tab.rescue': 'Stock rescue crews',
   'tab.rescueShort': 'Crews',

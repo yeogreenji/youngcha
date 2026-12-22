@@ -86,3 +86,10 @@
     animation: none;
   }
 }
+
+/* 3D 우주방위대 */
+.sp-root { letter-spacing: -0.02em; }
+.sp-label { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; white-space: nowrap; }
+.sp-sheet { animation: sp-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes sp-up { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sp-sheet { animation: none; } }

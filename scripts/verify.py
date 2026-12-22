@@ -86,7 +86,9 @@ def main() -> int:
             browser = p.chromium.launch()
 
             # ── 데스크톱 ──────────────────────────────────────────────────
+            LIST = "localStorage.setItem('youngcha:v1:space:mode', '\"list\"')"  # 기존 목록 화면 점검
             desktop = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR")
+            desktop.add_init_script(LIST)
             page = desktop.new_page()
             page.on("console", lambda msg: console_errors.append(f"{msg.text} @ {msg.location.get('url', '')}") if msg.type == "error" else None)
             page.on("pageerror", lambda err: console_errors.append(str(err)))
@@ -147,7 +149,7 @@ def main() -> int:
             page.wait_for_timeout(300)
             check(
                 "마음 보호 모드 — 결과 가림",
-                page.get_by_text("마음 보호 모드가 켜져 있어 계산 결과를 가렸어요.").is_visible()
+                page.get_by_text("마음 보호 모드가 켜져 있어 계산 결과를 가렸어요.").first.is_visible()
                 and page.locator("[data-testid='calc-pnl']").count() == 0,
             )
             page.click("[data-testid='mind-guard']")
@@ -179,6 +181,7 @@ def main() -> int:
                 has_touch=True,
                 device_scale_factor=2,
             )
+            mobile.add_init_script(LIST)
             mpage = mobile.new_page()
             mpage.on("console", lambda msg: console_errors.append(f"{msg.text} @ {msg.location.get('url', '')}") if msg.type == "error" else None)
             mpage.on("pageerror", lambda err: console_errors.append(str(err)))

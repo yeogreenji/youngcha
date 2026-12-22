@@ -47,10 +47,10 @@ export const ko = {
   'api.status.ok': 'API 연결됨 · 샘플 모드',
   'api.status.off': 'API 미연결 · 화면만 동작',
 
-  'char.rabbit': '토끼대원',
-  'char.bear': '곰대원',
-  'char.hamster': '햄찌대원',
-  'char.cat': '냥이대원',
+  'char.rabbit': '파랑 대원',
+  'char.bear': '주황 대원',
+  'char.hamster': '노랑 대원',
+  'char.cat': '초록 대원',
 
   // ── 탭 ────────────────────────────────────────────────────────────────
   'tab.rescue': '종목별 구조대',

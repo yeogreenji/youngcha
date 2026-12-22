@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { I18nProvider, useI18n } from './i18n';
 import { AppHeader, type TabKey } from './components/layout/AppHeader';
 import { TabBar } from './components/layout/TabBar';
@@ -8,7 +8,10 @@ import { CompassScreen } from './components/compass/CompassScreen';
 import { usePersistentState } from './lib/usePersistentState';
 import { readStored, writeStored, STORAGE_KEYS } from './lib/storage';
 import { fetchHealth } from './api/client';
+import { S } from './i18n/space';
 import type { Lang } from './types';
+
+const SpaceScreen = lazy(() => import('./components/space/SpaceScreen'));
 
 type ApiStatus = 'checking' | 'ok' | 'off';
 
@@ -22,7 +25,11 @@ export default function App() {
 }
 
 function Shell() {
-  const { t, lang } = useI18n();
+  const { t, l, lang } = useI18n();
+  const [mode, setMode] = usePersistentState<'3d' | 'list'>('space:mode', '3d');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const opened = useCallback(() => setOpenId(null), []);
   const [tab, setTab] = useState<TabKey>('rescue');
   const [selectedCrewId, setSelectedCrewId] = useState<string | null>(null);
   const [favorites, setFavorites] = usePersistentState<string[]>(STORAGE_KEYS.favorites, []);
@@ -47,7 +54,8 @@ function Shell() {
   };
 
   const openCrew = (id: string) => {
-    setSelectedCrewId(id);
+    if (mode === '3d') setOpenId(id);
+    else setSelectedCrewId(id);
     setTab('rescue');
   };
 
@@ -59,6 +67,30 @@ function Shell() {
   const apiLabel =
     apiStatus === 'ok' ? t('api.status.ok') : apiStatus === 'checking' ? t('api.status.checking') : t('api.status.off');
 
+  if (tab === 'rescue' && mode === '3d') {
+    return (
+      <div className="flex h-dvh flex-col overflow-hidden bg-paper text-ink">
+        <AppHeader tab={tab} onTabChange={changeTab} mindGuard={mindGuard} onToggleMindGuard={() => setMindGuard(!mindGuard)} />
+        <main className="flex min-h-0 flex-1 flex-col">
+          <Suspense fallback={<p className="grid flex-1 place-items-center bg-[#3b5088] text-[17px] font-bold text-surface">{l(S.loading)}</p>}>
+            <SpaceScreen
+              mindGuard={mindGuard}
+              openId={openId}
+              onOpened={opened}
+              onList={(bad) => {
+                setFailed(Boolean(bad));
+                setMode('list');
+              }}
+            />
+          </Suspense>
+        </main>
+        <p className="bg-surface px-3 py-1.5 text-center text-[12px] text-ink-soft">{l(S.npcNote)} {l(S.notAdvice)}</p>
+        <div className="h-16 shrink-0 md:hidden" />
+        <TabBar tab={tab} onTabChange={changeTab} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
       <AppHeader tab={tab} onTabChange={changeTab} mindGuard={mindGuard} onToggleMindGuard={() => setMindGuard(!mindGuard)} />
@@ -68,6 +100,12 @@ function Shell() {
           <SampleNotice open={noticeOpen} onToggle={() => setNoticeOpen((prev) => !prev)} />
         </div>
 
+        {tab === 'rescue' && !selectedCrewId && (
+          <button type="button" data-testid="to-3d" onClick={() => setMode('3d')} className="mb-4 inline-flex min-h-11 items-center rounded-pill bg-accent px-5 text-[15px] font-bold text-accent-on">
+            {l(S.to3d)}
+          </button>
+        )}
+        {failed && tab === 'rescue' && <p className="mb-3 text-[14px] text-ink-soft">{l(S.noWebgl)}</p>}
         {tab === 'rescue' ? (
           <RescueScreen
             favorites={favorites}
@@ -95,7 +133,7 @@ function Shell() {
             <span aria-hidden="true">·</span>
             <span>{t('app.tagline')}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono">v0.1.0 · skeleton</span>
+            <span className="font-mono">v0.3.0 · preview</span>
           </p>
         </div>
       </footer>

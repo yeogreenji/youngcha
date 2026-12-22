@@ -9,27 +9,28 @@
 
 :root {
   /* ── 브랜드 ──────────────────────────────────────────────────────────────
-     구조대의 '안전한 헬멧 초록' + '영차 구호의 노랑'. 차분한 바탕 위에
-     응원의 온도만 노랑으로 얹는 구성입니다. */
-  --yc-primary: #0f4d42;
-  --yc-primary-strong: #0a3a32;
-  --yc-primary-soft: #e2efe9;
-  --yc-primary-line: #bcd8cd;
+     우주방위대: 밤하늘 남색 글씨와 바탕, 포인트는 구조 주황 하나만 씁니다. */
+  --yc-primary: #2f4372;
+  --yc-primary-strong: #24355c;
+  --yc-primary-soft: #e6ecf8;
+  --yc-primary-line: #c0cde8;
 
-  --yc-accent: #ffc73f;
-  --yc-accent-strong: #e8a800;
-  --yc-accent-ink: #7a5a00;
-  --yc-accent-soft: #fff3d1;
+  --yc-accent: #ff9255;
+  --yc-accent-strong: #e8713a;
+  --yc-accent-ink: #94400f;
+  /* 포인트 색 위에 올리는 글씨 */
+  --yc-accent-on: #3b1a08;
+  --yc-accent-soft: #ffeadd;
 
   /* ── 바탕/글자 ───────────────────────────────────────────────────────── */
-  --yc-paper: #f6f2e9;
-  --yc-surface: #ffffff;
-  --yc-surface-2: #fbf8f1;
-  --yc-ink: #16201d;
-  --yc-ink-soft: #4a5752;
-  --yc-ink-muted: #7b8781;
-  --yc-line: #e3ddd0;
-  --yc-line-strong: #cfc7b6;
+  --yc-paper: #eaf0fa;
+  --yc-surface: #fdfdfe;
+  --yc-surface-2: #f1f5fb;
+  --yc-ink: #242c42;
+  --yc-ink-soft: #515c77;
+  --yc-ink-muted: #6d7791;
+  --yc-line: #dbe3f0;
+  --yc-line-strong: #bcc8de;
 
   /* ── 신호(주식 나침반) ──────────────────────────────────────────────────
      '매수/매도'를 명령처럼 보이지 않게, 검토·관찰의 어조를 담은 색입니다. */
@@ -88,6 +89,7 @@
   --color-accent: var(--yc-accent);
   --color-accent-strong: var(--yc-accent-strong);
   --color-accent-ink: var(--yc-accent-ink);
+  --color-accent-on: var(--yc-accent-on);
   --color-accent-soft: var(--yc-accent-soft);
 
   --color-paper: var(--yc-paper);

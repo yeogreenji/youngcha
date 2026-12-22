@@ -10,7 +10,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-1',
     crewId: 'sk-hynix',
-    author: '12층곰돌',
+    author: '12층돌이',
     character: 'bear',
     badge: { type: 'floor', floor: 12 },
     time: '20:58',
@@ -20,7 +20,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-2',
     crewId: 'sk-hynix',
-    author: '12층곰돌',
+    author: '12층돌이',
     character: 'bear',
     badge: { type: 'floor', floor: 12 },
     time: '21:02',
@@ -34,7 +34,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-3',
     crewId: 'sk-hynix',
-    author: '버티는토끼',
+    author: '버티는대원',
     character: 'rabbit',
     badge: { type: 'floor', floor: 13 },
     time: '21:03',
@@ -47,7 +47,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-4',
     crewId: 'sk-hynix',
-    author: '구조완료냥',
+    author: '구조완료대원',
     character: 'cat',
     badge: { type: 'done' },
     time: '21:04',
@@ -64,7 +64,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-5',
     crewId: 'sk-hynix',
-    author: '햄찌신입',
+    author: '막내신입',
     character: 'hamster',
     badge: { type: 'rookie' },
     time: '21:06',
@@ -77,7 +77,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-6',
     crewId: 'sk-hynix',
-    author: '12층곰돌',
+    author: '12층돌이',
     character: 'bear',
     badge: { type: 'floor', floor: 12 },
     time: '21:07',
@@ -90,7 +90,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-7',
     crewId: 'sk-hynix',
-    author: '저녁먹고온곰',
+    author: '저녁먹고온대장',
     character: 'bear',
     badge: { type: 'floor', floor: 14 },
     time: '21:09',
@@ -103,7 +103,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hx-8',
     crewId: 'sk-hynix',
-    author: '느긋한냥',
+    author: '느긋한대원',
     character: 'cat',
     badge: { type: 'floor', floor: 13 },
     time: '21:11',
@@ -142,7 +142,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ss-3',
     crewId: 'samsung',
-    author: '차분한곰',
+    author: '차분한대장',
     character: 'bear',
     badge: { type: 'floor', floor: 12 },
     time: '20:44',
@@ -156,7 +156,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ss-4',
     crewId: 'samsung',
-    author: '햄찌공부중',
+    author: '막내공부중',
     character: 'hamster',
     badge: { type: 'rookie' },
     time: '20:47',
@@ -169,7 +169,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ss-5',
     crewId: 'samsung',
-    author: '차분한곰',
+    author: '차분한대장',
     character: 'bear',
     badge: { type: 'floor', floor: 12 },
     time: '20:49',
@@ -182,7 +182,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ss-6',
     crewId: 'samsung',
-    author: '구조완료토끼',
+    author: '구조완료대원',
     character: 'rabbit',
     badge: { type: 'done' },
     time: '20:53',
@@ -198,7 +198,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ts-1',
     crewId: 'tesla',
-    author: '밤샘냥',
+    author: '밤샘대원',
     character: 'cat',
     badge: { type: 'floor', floor: 20 },
     time: '23:12',
@@ -212,7 +212,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ts-2',
     crewId: 'tesla',
-    author: '환율에우는곰',
+    author: '환율에우는대장',
     character: 'bear',
     badge: { type: 'floor', floor: 21 },
     time: '23:14',
@@ -225,7 +225,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ts-3',
     crewId: 'tesla',
-    author: '햄찌첫날',
+    author: '막내첫날',
     character: 'hamster',
     badge: { type: 'rookie' },
     time: '23:16',
@@ -238,7 +238,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ts-4',
     crewId: 'tesla',
-    author: '밤샘냥',
+    author: '밤샘대원',
     character: 'cat',
     badge: { type: 'floor', floor: 20 },
     time: '23:18',
@@ -266,7 +266,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'nv-2',
     crewId: 'nvidia',
-    author: '구조완료곰',
+    author: '구조완료대장',
     character: 'bear',
     badge: { type: 'done' },
     time: '22:08',
@@ -279,7 +279,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'nv-3',
     crewId: 'nvidia',
-    author: '차트보는냥',
+    author: '차트보는대원',
     character: 'cat',
     badge: { type: 'floor', floor: 9 },
     time: '22:10',
@@ -294,7 +294,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'nv-4',
     crewId: 'naver',
-    author: '배당햄찌',
+    author: '배당막내',
     character: 'hamster',
     badge: { type: 'floor', floor: 21 },
     time: '19:32',
@@ -307,7 +307,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'nv-5',
     crewId: 'naver',
-    author: '천천히토끼',
+    author: '천천히대원',
     character: 'rabbit',
     badge: { type: 'floor', floor: 22 },
     time: '19:40',
@@ -322,7 +322,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'kk-1',
     crewId: 'kakao',
-    author: '24층토끼',
+    author: '24층대원',
     character: 'rabbit',
     badge: { type: 'floor', floor: 24 },
     time: '20:12',
@@ -335,7 +335,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'kk-2',
     crewId: 'kakao',
-    author: '27층곰',
+    author: '27층대장',
     character: 'bear',
     badge: { type: 'floor', floor: 27 },
     time: '20:15',
@@ -351,7 +351,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'ap-1',
     crewId: 'apple',
-    author: '장기보유냥',
+    author: '장기보유대원',
     character: 'cat',
     badge: { type: 'done' },
     time: '21:40',
@@ -379,7 +379,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hd-1',
     crewId: 'hyundai',
-    author: '환율곰',
+    author: '환율대장',
     character: 'bear',
     badge: { type: 'floor', floor: 24 },
     time: '18:20',
@@ -393,7 +393,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'hd-2',
     crewId: 'hyundai',
-    author: '첫차토끼',
+    author: '첫차대원',
     character: 'rabbit',
     badge: { type: 'rookie' },
     time: '18:31',
@@ -420,7 +420,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'kk-3',
     crewId: 'kakao',
-    author: '24층토끼',
+    author: '24층대원',
     character: 'rabbit',
     badge: { type: 'floor', floor: 24 },
     time: '20:12',
@@ -433,7 +433,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'kk-4',
     crewId: 'kakao',
-    author: '27층곰',
+    author: '27층대장',
     character: 'bear',
     badge: { type: 'floor', floor: 27 },
     time: '20:19',
@@ -460,7 +460,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'nv-3',
     crewId: 'nvidia',
-    author: '9층냥',
+    author: '9층대원',
     character: 'cat',
     badge: { type: 'floor', floor: 9 },
     time: '23:10',
@@ -474,7 +474,7 @@ export const chatMessages: ChatMessage[] = [
   {
     id: 'sm-5',
     crewId: 'samsung',
-    author: '12층토끼',
+    author: '12층대원',
     character: 'rabbit',
     badge: { type: 'floor', floor: 12 },
     time: '21:40',
