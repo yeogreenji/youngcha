@@ -4,7 +4,6 @@
  *  · 하루 한 번만 받아 두고 재사용합니다. (SEC 요청 제한: 초당 10회)
  *  · 한국 종목 목록은 상업적 이용 조건이 확인된 출처가 아직 없어 연결하지 않았습니다.
  */
-export const config = { runtime: 'edge' };
 
 interface Row { ticker: string; name: string; exchange: string }
 let cache: { at: number; rows: Row[] } | null = null;
@@ -12,7 +11,7 @@ let cache: { at: number; rows: Row[] } | null = null;
 async function load(): Promise<Row[]> {
   if (cache && Date.now() - cache.at < 86_400_000) return cache.rows;
   const res = await fetch('https://www.sec.gov/files/company_tickers_exchange.json', {
-    headers: { 'User-Agent': 'Youngcha/0.4 yeogreenji@users.noreply.github.com', Accept: 'application/json' },
+    headers: { 'User-Agent': 'Youngcha yeogreenji@users.noreply.github.com', Accept: 'application/json', 'Accept-Encoding': 'gzip, deflate' },
   });
   if (!res.ok) throw new Error(`SEC ${res.status}`);
   const json = (await res.json()) as { fields: string[]; data: (string | number | null)[][] };
@@ -43,12 +42,13 @@ export function search(rows: Row[], raw: string): Row[] {
     .map((x) => x.r);
 }
 
-export default async function handler(request: Request): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   const q = (new URL(request.url).searchParams.get('q') ?? '').slice(0, 40);
   try {
     const items = search(await load(), q);
     return Response.json({ ok: true, items }, { headers: { 'cache-control': 'public, s-maxage=86400, stale-while-revalidate=604800' } });
-  } catch {
+  } catch (error) {
+    console.error('stocks', error instanceof Error ? error.message : error);
     return Response.json({ ok: false, items: [] }, { status: 503, headers: { 'cache-control': 'no-store' } });
   }
 }
