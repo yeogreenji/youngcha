@@ -1,5 +1,10 @@
+@import '@fontsource/jua/400.css';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 @import 'tailwindcss';
 @import './styles/tokens.css';
+
+/* 가로로 눕힌 폰처럼 낮은 화면 */
+@custom-variant short (@media (max-height: 500px));
 
 @layer base {
   html {
@@ -89,7 +94,16 @@
 
 /* 3D 우주방위대 */
 .sp-root { letter-spacing: -0.02em; }
+/* 제목·버튼·이름표: 주아체는 굵기가 하나라 억지로 굵게 만들지 않습니다. */
+.sp-root :is(h1, h2, button, .sp-title, .sp-label), .sp-ui, .sp-ui * {
+  font-family: var(--yc-font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.sp-ui p { font-family: var(--yc-font-sans); }
+.sp-beat { animation: sp-beat 640ms ease-in-out infinite; }
+@keyframes sp-beat { 0%, 100% { transform: scale(1.045); } 45% { transform: scale(0.965); } }
 .sp-label { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; white-space: nowrap; }
 .sp-sheet { animation: sp-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes sp-up { from { transform: translateY(24px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .sp-sheet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-sheet, .sp-beat { animation: none; } }

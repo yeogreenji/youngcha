@@ -87,14 +87,14 @@ export function ChatRoom({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <h2 className="truncate text-[15px] leading-tight font-black text-ink">{l(crew.name)}</h2>
-                <span className="shrink-0 font-mono text-[10px] text-ink-muted">{crew.ticker}</span>
+                <span className="shrink-0 font-mono text-[13px] text-ink-muted">{crew.ticker}</span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 <Pill tone="primary">{crew.market === 'KR' ? t('rescue.filter.kr') : t('rescue.filter.us')}</Pill>
                 <SampleTag />
-                <span className="text-[10px] text-ink-muted">{t('rescue.rooms', { n: crew.rooms })}</span>
+                <span className="text-[13px] text-ink-muted">{t('rescue.rooms', { n: crew.rooms })}</span>
               </div>
-              <p className="mt-1 truncate text-[10.5px] whitespace-nowrap text-ink-muted">
+              <p className="mt-1 truncate text-[13px] whitespace-nowrap text-ink-muted">
                 {t('chat.participants', {
                   n: crew.membersSample.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US'),
                   online: crew.onlineSample,
@@ -131,7 +131,7 @@ export function ChatRoom({
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold tracking-wide text-ink-muted">{t('chat.roomsLabel')}</span>
+            <span className="text-[13px] font-bold tracking-wide text-ink-muted">{t('chat.roomsLabel')}</span>
             {Array.from({ length: crew.rooms }, (_, index) => index + 1).map((room) => (
               <button
                 key={room}
@@ -139,7 +139,7 @@ export function ChatRoom({
                 onClick={() => setActiveRoom(room)}
                 aria-pressed={activeRoom === room}
                 className={cn(
-                  'rounded-pill border px-2 py-0.5 text-[10.5px] font-bold',
+                  'rounded-pill border px-2 py-0.5 text-[13px] font-bold',
                   activeRoom === room
                     ? 'border-primary bg-primary-soft text-primary'
                     : 'border-line bg-surface-2 text-ink-muted hover:text-ink',
@@ -148,21 +148,21 @@ export function ChatRoom({
                 {t('chat.roomNumber', { n: room })}
               </button>
             ))}
-            <span className="hidden text-[10px] text-ink-muted sm:inline">{t('chat.roomHint')}</span>
+            <span className="hidden text-[13px] text-ink-muted sm:inline">{t('chat.roomHint')}</span>
           </div>
         </div>
 
         {/* 샘플 대화 안내 */}
         <div className="flex items-start gap-2 border-b border-accent/30 bg-accent-soft/50 px-3 py-2 sm:px-4">
           <Lock className="mt-0.5 size-3.5 shrink-0 text-accent-ink" aria-hidden="true" />
-          <p className="text-[11px] leading-relaxed text-accent-ink">
+          <p className="text-[14px] leading-relaxed text-accent-ink">
             <span className="font-bold">{t('chat.sampleBanner')}</span>
             <span className="ml-1 text-accent-ink/85">{t('chat.sampleBannerBody')}</span>
           </p>
         </div>
 
         {mindGuard && (
-          <div className="border-b border-primary-line bg-primary-soft/60 px-3 py-1.5 text-[11px] font-semibold text-primary sm:px-4">
+          <div className="border-b border-primary-line bg-primary-soft/60 px-3 py-1.5 text-[14px] font-semibold text-primary sm:px-4">
             {t('chat.mindGuardBanner')}
           </div>
         )}
@@ -171,7 +171,7 @@ export function ChatRoom({
         <div ref={scrollRef} className="yc-scroll flex-1 space-y-3 overflow-y-auto bg-surface-2/40 px-3 py-3 sm:px-4" data-testid="chat-messages">
           {messages.map((message) =>
             message.kind === 'system' ? (
-              <p key={message.id} className="mx-auto max-w-md rounded-pill bg-surface px-3 py-1 text-center text-[10.5px] text-ink-muted">
+              <p key={message.id} className="mx-auto max-w-md rounded-pill bg-surface px-3 py-1 text-center text-[13px] text-ink-muted">
                 <span className="sr-only">{t('chat.systemLabel')}: </span>
                 {l(message.text)}
               </p>
@@ -199,7 +199,7 @@ export function ChatRoom({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={t('chat.placeholder')}
-              className="min-w-0 flex-1 rounded-pill border border-line bg-surface-2 px-3.5 py-2.5 text-[13px] text-ink placeholder:text-ink-muted focus:border-primary focus:bg-surface focus:outline-none"
+              className="min-w-0 flex-1 rounded-pill border border-line bg-surface-2 px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-muted focus:border-primary focus:bg-surface focus:outline-none"
             />
             <button
               type="submit"
@@ -211,7 +211,7 @@ export function ChatRoom({
               <Send className="size-4" aria-hidden="true" />
             </button>
           </form>
-          <p className="mt-1 flex items-center gap-1 px-1 text-[10px] text-ink-muted" aria-live="polite">
+          <p className="mt-1 flex items-center gap-1 px-1 text-[13px] text-ink-muted" aria-live="polite">
             <Lock className="size-2.5" aria-hidden="true" />
             {localNotice ?? t('chat.localNote')}
           </p>
@@ -232,13 +232,13 @@ function MessageRow({ message, mindGuard, mine }: { message: ChatMessage; mindGu
     return (
       <div className="flex justify-end">
         <div className="max-w-[85%]">
-          <div className="mb-0.5 flex items-center justify-end gap-1 text-[10px] text-ink-muted">
+          <div className="mb-0.5 flex items-center justify-end gap-1 text-[13px] text-ink-muted">
             <span>{message.time}</span>
-            <span className="rounded-pill bg-surface px-1.5 py-0.5 text-[9.5px] font-bold text-ink-soft">
+            <span className="rounded-pill bg-surface px-1.5 py-0.5 text-[13px] font-bold text-ink-soft">
               {t('chat.localNote')}
             </span>
           </div>
-          <div className="rounded-lg rounded-tr-sm border border-primary-line bg-primary-soft px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink">
+          <div className="rounded-lg rounded-tr-sm border border-primary-line bg-primary-soft px-3 py-2 text-[15px] leading-relaxed whitespace-pre-wrap text-ink">
             {l(message.text)}
           </div>
         </div>
@@ -251,21 +251,21 @@ function MessageRow({ message, mindGuard, mine }: { message: ChatMessage; mindGu
       <CharacterAvatar character={message.character} size={30} />
       <div className="min-w-0 max-w-[86%]">
         <div className="mb-1 flex flex-wrap items-center gap-1">
-          <span className="text-[11px] font-bold text-ink">{message.author}</span>
+          <span className="text-[14px] font-bold text-ink">{message.author}</span>
           <FloorBadgeChip badge={message.badge} mindGuard={mindGuard} />
         </div>
         <div className="flex items-end gap-1.5">
-          <div className="rounded-lg rounded-tl-sm border border-line bg-surface px-3 py-2 text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink">
+          <div className="rounded-lg rounded-tl-sm border border-line bg-surface px-3 py-2 text-[15px] leading-relaxed whitespace-pre-wrap text-ink">
             {l(message.text)}
           </div>
-          <span className="shrink-0 pb-0.5 text-[9.5px] text-ink-muted">{message.time}</span>
+          <span className="shrink-0 pb-0.5 text-[13px] text-ink-muted">{message.time}</span>
         </div>
         {message.reactions && message.reactions.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">
             {message.reactions.map((reaction) => (
               <span
                 key={reaction.emoji}
-                className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface px-1.5 py-0.5 text-[10px] text-ink-soft"
+                className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface px-1.5 py-0.5 text-[13px] text-ink-soft"
               >
                 <span aria-hidden="true">{reaction.emoji}</span>
                 <span className="tabular-nums">{reaction.count}</span>

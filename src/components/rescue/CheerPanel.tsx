@@ -65,8 +65,8 @@ export function CheerPanel({ crew }: { crew: Crew }) {
     <div>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-[13px] font-black text-ink">{t('cheer.title')}</h3>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">{t('cheer.desc')}</p>
+          <h3 className="text-[15px] font-black text-ink">{t('cheer.title')}</h3>
+          <p className="mt-0.5 text-[14px] leading-relaxed text-ink-muted">{t('cheer.desc')}</p>
         </div>
         <HeartHandshake className="size-5 shrink-0 text-accent-strong" aria-hidden="true" />
       </div>
@@ -86,12 +86,12 @@ export function CheerPanel({ crew }: { crew: Crew }) {
           <Megaphone className="size-4" aria-hidden="true" />
           {t('cheer.button')}
         </button>
-        <p className="mt-2 text-center text-[11px] font-semibold text-primary" aria-live="polite">
+        <p className="mt-2 text-center text-[14px] font-semibold text-primary" aria-live="polite">
           {t('cheer.count', { n: state.count })}
         </p>
 
         <div className="mt-3">
-          <div className="mb-1 flex items-center justify-between text-[10.5px] font-bold text-ink-soft">
+          <div className="mb-1 flex items-center justify-between text-[13px] font-bold text-ink-soft">
             <span>{t('cheer.gauge')}</span>
             <span className="tabular-nums">{t('cheer.gaugeValue', { n: state.gauge })}</span>
           </div>
@@ -116,7 +116,7 @@ export function CheerPanel({ crew }: { crew: Crew }) {
           type="button"
           onClick={sendHeli}
           data-testid="cheer-heli"
-          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-2 py-2 text-[11.5px] font-bold text-ink-soft hover:border-primary hover:text-primary"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-2 py-2 text-[14px] font-bold text-ink-soft hover:border-primary hover:text-primary"
         >
           <span aria-hidden="true">🚁</span>
           {t('cheer.heli')}
@@ -125,17 +125,17 @@ export function CheerPanel({ crew }: { crew: Crew }) {
           type="button"
           onClick={requestRescue}
           data-testid="cheer-request"
-          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-2 py-2 text-[11.5px] font-bold text-ink-soft hover:border-primary hover:text-primary"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-2 py-2 text-[14px] font-bold text-ink-soft hover:border-primary hover:text-primary"
         >
           <Radio className="size-3.5" aria-hidden="true" />
           {t('cheer.request')}
         </button>
       </div>
 
-      <p className="mt-1 text-[10px] text-ink-muted">{t('cheer.heliHint')}</p>
+      <p className="mt-1 text-[13px] text-ink-muted">{t('cheer.heliHint')}</p>
 
       <div className="mt-3">
-        <p className="text-[10.5px] font-bold text-ink-muted">{t('cheer.gift')}</p>
+        <p className="text-[13px] font-bold text-ink-muted">{t('cheer.gift')}</p>
         <div className="mt-1 grid grid-cols-4 gap-1">
           {gifts.map((gift) => (
             <button
@@ -143,7 +143,7 @@ export function CheerPanel({ crew }: { crew: Crew }) {
               type="button"
               disabled
               title={t('common.comingSoon')}
-              className="flex cursor-not-allowed flex-col items-center gap-0.5 rounded-md border border-line bg-surface-2 px-1 py-2 text-[9.5px] font-semibold text-ink-muted opacity-70"
+              className="flex cursor-not-allowed flex-col items-center gap-0.5 rounded-md border border-line bg-surface-2 px-1 py-2 text-[13px] font-semibold text-ink-muted opacity-70"
             >
               <span aria-hidden="true" className="text-base">
                 {gift.emoji}
@@ -158,20 +158,20 @@ export function CheerPanel({ crew }: { crew: Crew }) {
         type="button"
         onClick={() => update({ attendance: true })}
         className={cn(
-          'mt-2 flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-[11px] font-bold',
+          'mt-2 flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-[14px] font-bold',
           state.attendance ? 'border-primary-line bg-primary-soft text-primary' : 'border-line bg-surface text-ink-soft',
         )}
       >
         <span>{t('cheer.attendance')}</span>
-        <span className="inline-flex items-center gap-1 text-[10px]">
+        <span className="inline-flex items-center gap-1 text-[13px]">
           {state.attendance ? t('cheer.attendanceDone') : <ArrowUp className="size-3" aria-hidden="true" />}
         </span>
       </button>
 
-      <p className="mt-2 rounded-md bg-surface-2 px-2 py-1.5 text-[10px] leading-relaxed text-ink-muted">
+      <p className="mt-2 rounded-md bg-surface-2 px-2 py-1.5 text-[13px] leading-relaxed text-ink-muted">
         {t('cheer.note')}
       </p>
-      <p className="mt-1 min-h-4 text-[10.5px] font-semibold text-primary" aria-live="polite">
+      <p className="mt-1 min-h-4 text-[13px] font-semibold text-primary" aria-live="polite">
         {toast}
       </p>
     </div>

@@ -47,7 +47,7 @@ function SignalBadge({ signal, size = 'sm' }: { signal: SignalKey; size?: 'sm' |
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-pill border font-black whitespace-nowrap',
-        size === 'lg' ? 'px-3 py-1 text-[12px]' : 'px-2 py-0.5 text-[10.5px]',
+        size === 'lg' ? 'px-3 py-1 text-[15px]' : 'px-2 py-0.5 text-[13px]',
         signalStyle[signal],
       )}
     >
@@ -81,7 +81,7 @@ export function CompassScreen({
           <h1 className="text-[24px] leading-tight font-black tracking-tight text-ink sm:text-[28px]">
             {t('compass.title')}
           </h1>
-          <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-soft">{t('compass.subtitle')}</p>
+          <p className="mt-1 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{t('compass.subtitle')}</p>
         </div>
         <SampleTag label={t('common.sampleData')} />
       </div>
@@ -99,13 +99,13 @@ export function CompassScreen({
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {indexes.map((name) => (
                 <div key={name} className="rounded-lg border border-dashed border-line-strong bg-surface/60 p-2.5">
-                  <p className="text-[10.5px] font-bold text-ink-soft">{name}</p>
+                  <p className="text-[13px] font-bold text-ink-soft">{name}</p>
                   <p className="mt-1 text-[18px] leading-none font-black text-ink-muted">{t('compass.market.noValue')}</p>
-                  <p className="mt-1 text-[9.5px] text-ink-muted">{t('compass.market.unconnected')}</p>
+                  <p className="mt-1 text-[13px] text-ink-muted">{t('compass.market.unconnected')}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-1.5 flex items-start gap-1 text-[10.5px] leading-relaxed text-ink-muted">
+            <p className="mt-1.5 flex items-start gap-1 text-[13px] leading-relaxed text-ink-muted">
               <Info className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
               {t('compass.market.body')}
             </p>
@@ -114,10 +114,10 @@ export function CompassScreen({
           <section aria-labelledby="official-title">
             <SectionTitle><span id="official-title">{t('official.title')}</span></SectionTitle>
             <Card className="p-3">
-              <p className="text-[11px] text-ink-muted">{t('official.desc')}</p>
+              <p className="text-[14px] text-ink-muted">{t('official.desc')}</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-md border border-line p-2 text-[12px] font-bold text-primary">{t('official.kr')}<ArrowUpRight className="size-4 shrink-0" /></a>
-                <a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-md border border-line p-2 text-[12px] font-bold text-primary">{t('official.us')}<ArrowUpRight className="size-4 shrink-0" /></a>
+                <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-md border border-line p-2 text-[15px] font-bold text-primary">{t('official.kr')}<ArrowUpRight className="size-4 shrink-0" /></a>
+                <a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 rounded-md border border-line p-2 text-[15px] font-bold text-primary">{t('official.us')}<ArrowUpRight className="size-4 shrink-0" /></a>
               </div>
             </Card>
           </section>
@@ -126,8 +126,8 @@ export function CompassScreen({
             <Card className="p-3">
               {(['avg', 'report', 'risk'] as const).map(topic => (
                 <details key={topic} className="border-b border-line py-2 last:border-b-0">
-                  <summary className="cursor-pointer text-[12px] font-bold text-primary">{t(`school.${topic}.title`)}</summary>
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">{t(`school.${topic}.body`)}</p>
+                  <summary className="cursor-pointer text-[15px] font-bold text-primary">{t(`school.${topic}.title`)}</summary>
+                  <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">{t(`school.${topic}.body`)}</p>
                 </details>
               ))}
             </Card>
@@ -141,7 +141,7 @@ export function CompassScreen({
             >
               <span id="signals-title">{t('compass.signal.title')}</span>
             </SectionTitle>
-            <p className="mb-2 text-[11px] text-ink-muted">{t('compass.signal.subtitle')}</p>
+            <p className="mb-2 text-[14px] text-ink-muted">{t('compass.signal.subtitle')}</p>
 
             <div className="grid gap-2.5 sm:grid-cols-2">
               {compassSignals.map((signal) => {
@@ -155,8 +155,8 @@ export function CompassScreen({
                       <div className="flex min-w-0 items-center gap-2">
                         {crew && <CharacterAvatar character={crew.character} size={30} />}
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] leading-tight font-bold text-ink">{l(signal.name)}</p>
-                          <p className="font-mono text-[10px] text-ink-muted">
+                          <p className="truncate text-[15px] leading-tight font-bold text-ink">{l(signal.name)}</p>
+                          <p className="font-mono text-[13px] text-ink-muted">
                             {signal.ticker} · {signal.market === 'KR' ? t('rescue.filter.kr') : t('rescue.filter.us')}
                           </p>
                         </div>
@@ -164,28 +164,28 @@ export function CompassScreen({
                       <SignalBadge signal={signal.signal} size="lg" />
                     </div>
 
-                    <p className="mt-2 text-[12.5px] leading-snug font-bold text-ink">{l(signal.headline)}</p>
+                    <p className="mt-2 text-[15px] leading-snug font-bold text-ink">{l(signal.headline)}</p>
 
                     <div className="mt-2 space-y-1.5">
                       <div>
-                        <p className="text-[9.5px] font-black tracking-wide text-ink-muted">{t('compass.signal.reason')}</p>
-                        <p className="mt-0.5 text-[11px] leading-relaxed text-ink-soft">{l(signal.reason)}</p>
+                        <p className="text-[13px] font-black tracking-wide text-ink-muted">{t('compass.signal.reason')}</p>
+                        <p className="mt-0.5 text-[14px] leading-relaxed text-ink-soft">{l(signal.reason)}</p>
                       </div>
                       <div className="rounded-sm bg-surface-2 px-2 py-1.5">
-                        <p className="text-[9.5px] font-black tracking-wide text-ink-muted">{t('compass.signal.data')}</p>
-                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink-soft">{l(signal.dataUsed)}</p>
+                        <p className="text-[13px] font-black tracking-wide text-ink-muted">{t('compass.signal.data')}</p>
+                        <p className="mt-0.5 text-[13px] leading-relaxed text-ink-soft">{l(signal.dataUsed)}</p>
                       </div>
                     </div>
 
                     <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
-                      <span className="text-[10px] text-ink-muted">
+                      <span className="text-[13px] text-ink-muted">
                         {t('compass.signal.asOf')} {signal.asOf} · {t('compass.signal.sample')}
                       </span>
                       <button
                         type="button"
                         onClick={() => onOpenCrew(signal.crewId)}
                         aria-label={t('compass.signalFor', { name: l(signal.name) })}
-                        className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-0.5 text-[13px] font-bold text-primary hover:underline"
                       >
                         {t('tab.rescueShort')}
                         <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function CompassScreen({
               })}
             </div>
 
-            <p className="mt-2 rounded-md border border-line bg-surface-2 px-2.5 py-2 text-[10.5px] leading-relaxed text-ink-muted">
+            <p className="mt-2 rounded-md border border-line bg-surface-2 px-2.5 py-2 text-[13px] leading-relaxed text-ink-muted">
               {t('compass.signal.disclaimer')}
             </p>
           </section>
@@ -206,7 +206,7 @@ export function CompassScreen({
             <SectionTitle className="px-0.5">
               <span id="howto-title">{t('compass.howto.title')}</span>
             </SectionTitle>
-            <ol className="space-y-1 rounded-md border border-line bg-surface p-2.5 text-[10.5px] leading-relaxed text-ink-soft">
+            <ol className="space-y-1 rounded-md border border-line bg-surface p-2.5 text-[13px] leading-relaxed text-ink-soft">
               <li>{t('compass.howto.s1')}</li>
               <li>{t('compass.howto.s2')}</li>
               <li>{t('compass.howto.s3')}</li>
@@ -223,7 +223,7 @@ export function CompassScreen({
               {SIGNAL_ORDER.map((signal) => (
                 <div key={signal} className="flex items-start gap-2 rounded-md border border-line bg-surface p-2">
                   <SignalBadge signal={signal} />
-                  <p className="text-[10.5px] leading-relaxed text-ink-soft">{t(signalDescKey[signal])}</p>
+                  <p className="text-[13px] leading-relaxed text-ink-soft">{t(signalDescKey[signal])}</p>
                 </div>
               ))}
             </div>
@@ -233,17 +233,17 @@ export function CompassScreen({
         {/* 사이드 */}
         <aside className="min-w-0 space-y-3">
           <Card className="p-3">
-            <SectionTitle action={<span className="text-[10px] text-ink-muted">{watchlist.length}</span>} className="mb-1.5">
+            <SectionTitle action={<span className="text-[13px] text-ink-muted">{watchlist.length}</span>} className="mb-1.5">
               {t('compass.watchlist.title')}
             </SectionTitle>
             {watchlist.length === 0 ? (
               <div className="rounded-md border border-dashed border-line-strong bg-surface-2/60 p-3 text-center">
                 <Star className="mx-auto size-4 text-ink-muted" aria-hidden="true" />
-                <p className="mt-1 text-[11px] leading-relaxed text-ink-soft">{t('compass.watchlist.empty')}</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">{t('compass.watchlist.empty')}</p>
                 <button
                   type="button"
                   onClick={() => onOpenCrew('sk-hynix')}
-                  className="mt-2 inline-flex items-center gap-1 rounded-pill border border-primary-line bg-primary-soft px-2.5 py-1 text-[10.5px] font-bold text-primary"
+                  className="mt-2 inline-flex items-center gap-1 rounded-pill border border-primary-line bg-primary-soft px-2.5 py-1 text-[13px] font-bold text-primary"
                 >
                   {t('compass.watchlist.go')}
                   <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -259,8 +259,8 @@ export function CompassScreen({
                       className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left hover:bg-surface-2"
                     >
                       <CharacterAvatar character={crew.character} size={24} />
-                      <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-ink">{l(crew.name)}</span>
-                      <span className="font-mono text-[9.5px] text-ink-muted">{crew.ticker}</span>
+                      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{l(crew.name)}</span>
+                      <span className="font-mono text-[13px] text-ink-muted">{crew.ticker}</span>
                     </button>
                   </li>
                 ))}
@@ -272,7 +272,7 @@ export function CompassScreen({
             <SectionTitle className="mb-1.5">{t('compass.holdings.title')}</SectionTitle>
             <div className="flex items-start gap-2 rounded-md bg-surface-2 p-2">
               <Lock className="mt-0.5 size-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <p className="text-[10.5px] leading-relaxed text-ink-soft">{t('compass.holdings.empty')}</p>
+              <p className="text-[13px] leading-relaxed text-ink-soft">{t('compass.holdings.empty')}</p>
             </div>
           </Card>
 
@@ -285,7 +285,7 @@ export function CompassScreen({
             </SectionTitle>
             <ul className="space-y-1.5">
               {earningsEvents.map((event) => (
-                <li key={event.id} className="flex items-start gap-2 text-[11px]">
+                <li key={event.id} className="flex items-start gap-2 text-[14px]">
                   <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-primary/70" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="font-bold text-ink">
@@ -297,25 +297,25 @@ export function CompassScreen({
                       </time>{' '}
                       · {l(event.name)}
                     </p>
-                    <p className="text-[10.5px] leading-snug text-ink-soft">{l(event.event)}</p>
+                    <p className="text-[13px] leading-snug text-ink-soft">{l(event.event)}</p>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">{t('compass.earnings.body')}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">{t('compass.earnings.body')}</p>
           </Card>
 
           <Card className="p-3">
             <SectionTitle className="mb-1.5">{t('compass.tools.title')}</SectionTitle>
             <ul className="space-y-1">
               {[t('compass.tools.g1'), t('compass.tools.g2'), t('compass.tools.g3'), t('compass.tools.g4')].map((item) => (
-                <li key={item} className="flex items-center gap-1.5 text-[10.5px] text-ink-soft">
+                <li key={item} className="flex items-center gap-1.5 text-[13px] text-ink-soft">
                   <Lock className="size-3 shrink-0 text-ink-muted" aria-hidden="true" />
                   {item}
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 text-[10px] leading-relaxed text-ink-muted">{t('compass.tools.body')}</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">{t('compass.tools.body')}</p>
           </Card>
         </aside>
       </div>

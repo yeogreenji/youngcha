@@ -56,9 +56,10 @@
   --yc-danger-soft: #fdeaea;
 
   /* ── 글꼴 ───────────────────────────────────────────────────────────────
-     별도 웹폰트 다운로드 없이 기기 기본 한글 글꼴을 씁니다(무료·오프라인).
-     Pretendard를 쓰고 싶으면 앞에 이름만 추가하면 됩니다. */
-  --yc-font-sans: 'Pretendard', 'Pretendard Variable', -apple-system, BlinkMacSystemFont,
+     제목·버튼·이름표는 주아체, 읽는 글은 프리텐다드. 둘 다 SIL OFL 1.1이라 상업적으로 쓸 수 있고
+     화면에 나온 글자 조각만 내려받습니다. */
+  --yc-font-display: 'Jua', 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --yc-font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont,
     'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Helvetica Neue', Arial, sans-serif;
   --yc-font-mono: 'SFMono-Regular', 'JetBrains Mono', 'D2Coding', ui-monospace, monospace;
 

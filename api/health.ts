@@ -19,7 +19,7 @@ type HealthPayload = {
   features: {
     crewChat: 'sample-only';
     marketData: 'unconnected';
-    stockSearch: 'local-sample';
+    stockSearch: 'us-sec';
     elevatorCalculator: 'local-working';
     accounts: 'unconnected';
     payments: 'disabled';
@@ -39,12 +39,12 @@ export default function handler(): Response {
   const payload: HealthPayload = {
     ok: true,
     service: 'youngcha',
-    version: '0.1.0',
+    version: '0.4.0',
     mode: 'skeleton',
     features: {
       crewChat: 'sample-only',
       marketData: 'unconnected',
-      stockSearch: 'local-sample',
+      stockSearch: 'us-sec',
       elevatorCalculator: 'local-working',
       accounts: 'unconnected',
       payments: 'disabled',

@@ -15,7 +15,7 @@ export function TabBar({ tab, onTabChange }: { tab: TabKey; onTabChange: (tab: T
   return (
     <nav
       aria-label={t('nav.label')}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="sp-ui fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-2">
         {items.map(({ key, label, icon: Icon }) => (
@@ -26,7 +26,7 @@ export function TabBar({ tab, onTabChange }: { tab: TabKey; onTabChange: (tab: T
             aria-current={tab === key ? 'page' : undefined}
             data-testid={`tabbar-${key}`}
             className={cn(
-              'flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors',
+              'flex flex-col items-center justify-center gap-0.5 text-[15px] transition-colors',
               tab === key ? 'text-primary' : 'text-ink-muted',
             )}
           >

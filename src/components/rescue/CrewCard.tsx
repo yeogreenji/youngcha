@@ -49,15 +49,15 @@ export function CrewCard({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
               <span className="truncate text-[14px] font-bold text-ink">{name}</span>
-              <span className="rounded-pill border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
+              <span className="rounded-pill border border-line bg-surface-2 px-1.5 py-0.5 text-[13px] font-semibold text-ink-muted">
                 {crew.market === 'KR' ? t('rescue.filter.kr') : t('rescue.filter.us')}
               </span>
-              <span className="font-mono text-[10.5px] tracking-tight text-ink-muted">{crew.ticker}</span>
+              <span className="font-mono text-[13px] tracking-tight text-ink-muted">{crew.ticker}</span>
             </div>
 
-            <p className="mt-1 line-clamp-1 text-[12px] leading-snug text-ink-soft">{l(crew.lastMessage)}</p>
+            <p className="mt-1 line-clamp-1 text-[15px] leading-snug text-ink-soft">{l(crew.lastMessage)}</p>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-ink-muted">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted">
               <span className="inline-flex items-center gap-1">
                 <Users className="size-3" aria-hidden="true" />
                 {t('rescue.members', { n: crew.membersSample.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US') })}
@@ -133,7 +133,7 @@ export function CrewSearch({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder={t('rescue.search.placeholder')}
-          className="w-full rounded-md border border-line bg-surface-2 py-2 pr-8 pl-8 text-[13px] text-ink placeholder:text-ink-muted focus:border-primary focus:bg-surface focus:outline-none"
+          className="w-full rounded-md border border-line bg-surface-2 py-2 pr-8 pl-8 text-[15px] text-ink placeholder:text-ink-muted focus:border-primary focus:bg-surface focus:outline-none"
         />
         {query && (
           <button
@@ -147,7 +147,7 @@ export function CrewSearch({
         )}
       </div>
 
-      <div className="mt-2 flex items-center gap-1.5" role="group" aria-label={t('rescue.filter.label')}>
+      <div className="flex-wrap mt-2 flex items-center gap-1.5" role="group" aria-label={t('rescue.filter.label')}>
         {filters.map((filter) => (
           <button
             key={filter.key}
@@ -156,7 +156,7 @@ export function CrewSearch({
             aria-pressed={market === filter.key}
             data-testid={`filter-${filter.key.toLowerCase()}`}
             className={cn(
-              'rounded-pill border px-2.5 py-1 text-[11px] font-bold transition-colors',
+              'shrink-0 whitespace-nowrap rounded-pill border px-2.5 py-1 text-[14px] font-bold transition-colors',
               market === filter.key
                 ? 'border-primary bg-primary text-white'
                 : 'border-line bg-surface-2 text-ink-soft hover:border-line-strong',
@@ -165,7 +165,7 @@ export function CrewSearch({
             {filter.label}
           </button>
         ))}
-        <span className="ml-auto text-[10px] text-ink-muted">{t('rescue.search.hint')}</span>
+        <span className="ml-auto text-[13px] text-ink-muted">{t('rescue.search.hint')}</span>
       </div>
     </div>
   );

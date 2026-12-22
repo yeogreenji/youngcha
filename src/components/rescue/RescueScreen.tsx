@@ -39,7 +39,7 @@ export function RescueScreen({
           <h1 className="text-[24px] leading-tight font-black tracking-tight text-ink sm:text-[28px]">
             {t('rescue.title')}
           </h1>
-          <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-soft">{t('rescue.subtitle')}</p>
+          <p className="mt-1 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{t('rescue.subtitle')}</p>
         </div>
         <SampleTag label={t('common.sampleData')} />
       </div>
@@ -51,7 +51,7 @@ export function RescueScreen({
           {favoriteCrews.length > 0 && (
             <section aria-labelledby="favorites-title">
               <SectionTitle
-                action={<span className="text-[10px] text-ink-muted">{favoriteCrews.length}</span>}
+                action={<span className="text-[13px] text-ink-muted">{favoriteCrews.length}</span>}
                 className="px-1"
               >
                 <span id="favorites-title" className="inline-flex items-center gap-1">
@@ -65,7 +65,7 @@ export function RescueScreen({
                     key={crew.id}
                     type="button"
                     onClick={() => onSelectCrew(crew.id)}
-                    className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-ink-soft hover:border-primary hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-2.5 py-1 text-[14px] font-semibold text-ink-soft hover:border-primary hover:text-ink"
                   >
                     <span aria-hidden="true" className="size-1.5 rounded-pill bg-accent-strong" />
                     {l(crew.name)}
@@ -77,7 +77,7 @@ export function RescueScreen({
 
           <section aria-labelledby="recent-title">
             <SectionTitle
-              action={<span className="text-[10px] text-ink-muted">{t('rescue.list.count', { n: results.length })}</span>}
+              action={<span className="text-[13px] text-ink-muted">{t('rescue.list.count', { n: results.length })}</span>}
               className="px-1"
             >
               <span id="recent-title">{t('rescue.recent.title')}</span>
@@ -86,7 +86,7 @@ export function RescueScreen({
             {results.length === 0 ? (
               <div className="rounded-lg border border-dashed border-line-strong bg-surface/60 p-6 text-center">
                 <SearchX className="mx-auto size-6 text-ink-muted" aria-hidden="true" />
-                <p className="mt-2 text-[12.5px] text-ink-soft">{t('rescue.search.empty')}</p>
+                <p className="mt-2 text-[15px] text-ink-soft">{t('rescue.search.empty')}</p>
               </div>
             ) : (
               <div className="yc-scroll space-y-2 lg:max-h-[calc(100dvh-22rem)] lg:overflow-y-auto lg:pr-1">
@@ -106,11 +106,11 @@ export function RescueScreen({
           </section>
 
           <div className="rounded-lg border border-line bg-surface-2/70 p-3">
-            <p className="flex items-center gap-1.5 text-[11.5px] font-bold text-ink-soft">
+            <p className="flex items-center gap-1.5 text-[14px] font-bold text-ink-soft">
               <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
               {t('rescue.comingBanner.title')}
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">{t('rescue.comingBanner.body')}</p>
+            <p className="mt-1 text-[14px] leading-relaxed text-ink-muted">{t('rescue.comingBanner.body')}</p>
           </div>
         </aside>
 
@@ -145,7 +145,7 @@ function EmptyRoom({ onSelectCrew }: { onSelectCrew: (id: string) => void }) {
         <MessagesSquare className="size-6" aria-hidden="true" />
       </span>
       <p className="mt-3 text-[14px] font-bold text-ink">{t('chat.emptyRoom')}</p>
-      <p className="mt-1 max-w-xs text-[12px] leading-relaxed text-ink-soft">{t('chat.emptyRoomBody')}</p>
+      <p className="mt-1 max-w-xs text-[15px] leading-relaxed text-ink-soft">{t('chat.emptyRoomBody')}</p>
 
       <div className="mt-4 flex flex-wrap justify-center gap-1.5">
         {quickPicks.map((crew) => (
@@ -153,7 +153,7 @@ function EmptyRoom({ onSelectCrew }: { onSelectCrew: (id: string) => void }) {
             key={crew.id}
             type="button"
             onClick={() => onSelectCrew(crew.id)}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-ink-soft hover:border-primary hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-2.5 py-1 text-[14px] font-semibold text-ink-soft hover:border-primary hover:text-ink"
           >
             <span aria-hidden="true" className="size-1.5 rounded-pill bg-accent-strong" />
             {l(crew.name)}

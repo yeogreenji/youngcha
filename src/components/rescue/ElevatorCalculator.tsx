@@ -73,9 +73,9 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
     options?: { optional?: boolean; testId?: string; suffix?: string },
   ) => (
     <div>
-      <label htmlFor={id} className="mb-1 flex items-center justify-between text-[10.5px] font-bold text-ink-soft">
+      <label htmlFor={id} className="mb-1 flex items-center justify-between text-[13px] font-bold text-ink-soft">
         <span>{label}</span>
-        {options?.optional && <span className="text-[9px] font-normal text-ink-muted">{t('common.optional')}</span>}
+        {options?.optional && <span className="text-[13px] font-normal text-ink-muted">{t('common.optional')}</span>}
       </label>
       <div className="flex items-center rounded-md border border-line bg-surface-2 focus-within:border-primary focus-within:bg-surface">
         <input
@@ -85,9 +85,9 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="0"
-          className="min-w-0 flex-1 rounded-md bg-transparent px-2.5 py-2 text-[13px] tabular-nums text-ink outline-none placeholder:text-ink-muted"
+          className="min-w-0 flex-1 rounded-md bg-transparent px-2.5 py-2 text-[15px] tabular-nums text-ink outline-none placeholder:text-ink-muted"
         />
-        <span className="shrink-0 pr-2.5 text-[10px] font-semibold whitespace-nowrap text-ink-muted">
+        <span className="shrink-0 pr-2.5 text-[13px] font-semibold whitespace-nowrap text-ink-muted">
           {options?.suffix ?? moneySuffix}
         </span>
       </div>
@@ -98,20 +98,20 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
     <div>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-[13px] font-black text-ink">{t('calc.title')}</h3>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">{t('calc.desc')}</p>
+          <h3 className="text-[15px] font-black text-ink">{t('calc.title')}</h3>
+          <p className="mt-0.5 text-[14px] leading-relaxed text-ink-muted">{t('calc.desc')}</p>
         </div>
         <Calculator className="size-5 shrink-0 text-primary" aria-hidden="true" />
       </div>
 
-      <p className="mt-2 inline-flex items-center gap-1 rounded-pill border border-line bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-ink-soft">
+      <p className="mt-2 inline-flex items-center gap-1 rounded-pill border border-line bg-surface-2 px-2 py-0.5 text-[13px] font-bold text-ink-soft">
         <ArrowDownUp className="size-3" aria-hidden="true" />
         {t('calc.floorUnit', { unit: unitLabel })}
       </p>
 
       <details className="mt-2 rounded-md border border-line bg-surface-2 px-2.5 py-1.5" data-testid="calc-guide">
-        <summary className="cursor-pointer text-[11px] font-bold text-ink-soft">{t('calc.guide.title')}</summary>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[10.5px] leading-relaxed text-ink-muted">
+        <summary className="cursor-pointer text-[14px] font-bold text-ink-soft">{t('calc.guide.title')}</summary>
+        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-ink-muted">
           <li>{t('calc.guide.s1')}</li>
           <li>{t('calc.guide.s2')}</li>
           <li>{t('calc.guide.s3')}</li>
@@ -140,7 +140,7 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
           type="button"
           onClick={fillSample}
           data-testid="calc-sample"
-          className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-primary-line bg-primary-soft px-2 py-1.5 text-[10.5px] font-bold text-primary"
+          className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-primary-line bg-primary-soft px-2 py-1.5 text-[13px] font-bold text-primary"
         >
           <Wand2 className="size-3" aria-hidden="true" />
           {t('calc.sampleFill')}
@@ -149,31 +149,31 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
           type="button"
           onClick={reset}
           data-testid="calc-reset"
-          className="inline-flex items-center justify-center gap-1 rounded-md border border-line bg-surface px-2 py-1.5 text-[10.5px] font-bold text-ink-muted hover:text-ink"
+          className="inline-flex items-center justify-center gap-1 rounded-md border border-line bg-surface px-2 py-1.5 text-[13px] font-bold text-ink-muted hover:text-ink"
         >
           <RotateCcw className="size-3" aria-hidden="true" />
           {t('calc.reset')}
         </button>
       </div>
 
-      {hasInvalid && <p className="mt-2 text-[10.5px] font-semibold text-danger">{t('calc.invalid')}</p>}
+      {hasInvalid && <p className="mt-2 text-[13px] font-semibold text-danger">{t('calc.invalid')}</p>}
 
       <div className="mt-2.5 rounded-md border border-line bg-surface p-2.5" data-testid="calc-result">
         {mindGuard ? (
           <div className="flex items-start gap-2 rounded-sm bg-surface-2 p-2.5">
             <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <p className="text-[11px] leading-relaxed text-ink-soft">{t('calc.mindGuardOn')}</p>
+            <p className="text-[14px] leading-relaxed text-ink-soft">{t('calc.mindGuardOn')}</p>
           </div>
         ) : !result ? (
           <div className="flex items-start gap-2 rounded-sm bg-surface-2 p-2.5">
             <Lock className="mt-0.5 size-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-            <p className="text-[11px] leading-relaxed text-ink-soft">{t('calc.need')}</p>
+            <p className="text-[14px] leading-relaxed text-ink-soft">{t('calc.need')}</p>
           </div>
         ) : (
           <>
             <div className="flex items-end justify-between gap-2">
               <div>
-                <p className="text-[10px] font-bold text-ink-muted">{t('calc.floorsToGo')}</p>
+                <p className="text-[13px] font-bold text-ink-muted">{t('calc.floorsToGo')}</p>
                 {result.rescued ? (
                   <p className="text-[19px] leading-tight font-black text-success">{t('calc.done')}</p>
                 ) : (
@@ -181,14 +181,14 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
                     {t('calc.floors', { n: result.floorsToGo })}
                   </p>
                 )}
-                <p className="mt-0.5 text-[10px] text-ink-muted">
+                <p className="mt-0.5 text-[13px] text-ink-muted">
                   {result.rescued
                     ? t('calc.doneHint')
                     : t('calc.floorMarks', { start: result.currentFloor, end: result.avgFloor })}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-bold text-ink-muted">{t('calc.pnlPct')}</p>
+                <p className="text-[13px] font-bold text-ink-muted">{t('calc.pnlPct')}</p>
                 <p
                   className={`text-[15px] leading-tight font-black tabular-nums ${
                     result.pnl > 0 ? 'text-success' : result.pnl < 0 ? 'text-danger' : 'text-ink'
@@ -197,13 +197,13 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
                 >
                   {formatPercent(result.pnlPct)}
                 </p>
-                <p className="text-[10px] tabular-nums text-ink-muted">
+                <p className="text-[13px] tabular-nums text-ink-muted">
                   {formatMoney(result.pnl, crew.currency, lang)}
                 </p>
               </div>
             </div>
 
-            <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-line pt-2 text-[10.5px]">
+            <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-line pt-2 text-[13px]">
               <div className="flex justify-between gap-1">
                 <dt className="text-ink-muted">{t('calc.invested')}</dt>
                 <dd className="tabular-nums font-semibold text-ink">{formatMoney(result.invested, crew.currency, lang)}</dd>
@@ -232,7 +232,7 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
 
             {/* 엘리베이터 그림 — 평단가를 위층, 현재가를 아래층으로 */}
             <div className="mt-2.5">
-              <div className="flex items-center justify-between text-[9.5px] font-bold">
+              <div className="flex items-center justify-between text-[13px] font-bold">
                 <span className="text-primary">
                   {t('calc.avg')} · {t('calc.floors', { n: result.avgFloor })}
                 </span>
@@ -256,7 +256,7 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
                 >
                   <span className="inline-flex items-center gap-1 rounded-pill border border-primary bg-surface px-1.5 py-0.5 shadow-card">
                     <CharacterAvatar character={crew.character} size={18} />
-                    <span className="text-[9px] font-black text-primary">
+                    <span className="text-[13px] font-black text-primary">
                       {t('calc.floors', { n: floorOf(currentPrice ?? 0, crew.floorUnit) })}
                     </span>
                   </span>
@@ -264,19 +264,19 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
               </div>
             </div>
 
-            {shares === null && <p className="mt-1.5 text-[10px] text-ink-soft">{t('calc.quantityAssumed')}</p>}
-            <p className="mt-1.5 text-[9.5px] leading-relaxed text-ink-muted">{t('calc.note')}</p>
+            {shares === null && <p className="mt-1.5 text-[13px] text-ink-soft">{t('calc.quantityAssumed')}</p>}
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-muted">{t('calc.note')}</p>
           </>
         )}
       </div>
       <details className="mt-3 rounded-md border border-line bg-surface-2 p-2.5">
-        <summary className="cursor-pointer text-[12px] font-bold text-primary">{t('scenario.title')}</summary>
-        <p className="mt-1 text-[10.5px] text-ink-muted">{t('scenario.desc')}</p>
+        <summary className="cursor-pointer text-[15px] font-bold text-primary">{t('scenario.title')}</summary>
+        <p className="mt-1 text-[13px] text-ink-muted">{t('scenario.desc')}</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {field('scenario-price', t('scenario.price'), scenarioPrice, setScenarioPrice, { testId: 'scenario-price' })}
           {field('scenario-qty', t('scenario.quantity'), scenarioQuantity, setScenarioQuantity, { testId: 'scenario-qty', suffix: t('calc.sharesUnit') })}
         </div>
-        <div className="mt-2 rounded-md bg-surface p-2 text-[11px]" aria-live="polite" data-testid="scenario-result">
+        <div className="mt-2 rounded-md bg-surface p-2 text-[14px]" aria-live="polite" data-testid="scenario-result">
           {mindGuard ? <p>{t('calc.mindGuardOn')}</p> : scenario ? (
             <dl className="space-y-1">
               <div className="flex justify-between gap-2"><dt>{t('scenario.average')}</dt><dd className="font-black text-primary tabular-nums">{formatMoney(scenario.average, crew.currency, lang)}</dd></div>
@@ -284,7 +284,7 @@ export function ElevatorCalculator({ crew, mindGuard }: { crew: Crew; mindGuard:
             </dl>
           ) : <p className="text-ink-muted">{t('scenario.need')}</p>}
         </div>
-        <p className="mt-1 text-[10px] text-ink-muted">{t('scenario.note')}</p>
+        <p className="mt-1 text-[13px] text-ink-muted">{t('scenario.note')}</p>
       </details>
     </div>
   );

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Clock3, Flag, HeartPulse, List, MessagesSquare, PackageOpen, Radio, Search, Send, Shirt } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock3, Flag, HeartPulse, List, MessagesSquare, PackageOpen, Pencil, Radio, Search, Send, Shirt, Star, Trash2 } from 'lucide-react';
 import type { ChatMessage, Crew } from '../../types';
 import { crews as builtin, searchCrews } from '../../data/crews';
-import { makeCrew, parseCode, seedOf, type CustomCrew } from '../../data/customCrews';
+import { makeCrew, padCode, parseCode, seedOf, type CustomCrew } from '../../data/customCrews';
+import { findUsStocks, type UsStock } from '../../api/client';
+import { play } from '../../lib/sound';
+import { useBackGuard } from '../../lib/useBackGuard';
 import { messagesFor } from '../../data/messages';
-import { SpaceEngine, type PlanetSpec, type Spot } from '../../space/engine';
+import { SpaceEngine, type PlanetSpec, type PlanetSpot, type Spot } from '../../space/engine';
 import { CAPES, SUITS, type HeroLook, type Role } from '../../space/hero';
 import { sessionOf } from '../../lib/marketHours';
 import { floorOf } from '../../lib/elevator';
@@ -16,10 +19,15 @@ import { S } from '../../i18n/space';
 import { CharacterAvatar } from '../ui/CharacterAvatar';
 import { FloorBadgeChip } from '../ui/FloorBadgeChip';
 import { ElevatorCalculator } from '../rescue/ElevatorCalculator';
-import { MicButton, Sheet, bigBtn, field, plainBtn, primaryBtn } from './parts';
+import { MicButton, Sheet, SoundButton, bigBtn, field, fontsFor, plainBtn, primaryBtn } from './parts';
 
 type View = 'map' | 'planet' | 'base' | 'hero';
 type SheetKey = 'create' | 'checkin' | 'reason' | 'elevator' | 'satellite' | 'flag' | null;
+/** 구조한 동료 이름 */
+const MATES = ['버팀이', '콩이', '두리', '보리', '하늘', '모찌', '단비', '초코', '누리', '봄이', '산들', '별이'];
+/** 몇 명 구하면 열리는 우주복 */
+const EXTRA_SUITS: [string, number][] = [['#3f5277', 3], ['#f6f1e7', 6], ['#c8493c', 10]];
+const BEAT = 640;
 type Mood = 'hold' | 'shaky' | 'calm';
 interface Reason { id: string; text: string; made: string; opens: string; open: boolean }
 
@@ -42,7 +50,7 @@ const specOf = (c: Crew): PlanetSpec => ({
   crowd: !('custom' in c),
 });
 
-export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { mindGuard: boolean; openId: string | null; onOpened: () => void; onList: (failed?: boolean) => void }) {
+export default function SpaceScreen({ mindGuard, openId, onOpened, onList, favorites, onToggleFavorite }: { favorites: string[]; onToggleFavorite: (id: string) => void; mindGuard: boolean; openId: string | null; onOpened: () => void; onList: (failed?: boolean) => void }) {
   const { l } = useI18n();
   const [, setReady] = useState(false);
   const [custom, setCustom] = usePersistentState<CustomCrew[]>('space:crews', []);
@@ -51,6 +59,7 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
   const [checkins, setCheckins] = usePersistentState<Record<string, Mood>>('space:checkins', {});
   const [reasons, setReasons] = usePersistentState<Record<string, Reason[]>>('space:reasons', {});
   const [avg, setAvg] = usePersistentState<Record<string, string>>('space:avg', {});
+  const [hinted, setHinted] = usePersistentState<boolean>('space:hinted', false);
   const [rescues, setRescues] = usePersistentState<number>('space:rescues', 0);
 
   const all = useMemo<Crew[]>(() => [...builtin, ...custom], [custom]);
@@ -58,7 +67,10 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
   const [crewId, setCrewId] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetKey>(null);
-  const [code, setCode] = useState<{ code: string; market: 'KR' | 'US' } | null>(null);
+  const [code, setCode] = useState<{ code: string; market: 'KR' | 'US'; name?: string } | null>(null);
+  const [us, setUs] = useState<{ q: string; items: UsStock[] | null } | null>(null);
+  const [good, setGood] = useState(0);
+  const beat0 = useRef(0);
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [pulling, setPulling] = useState(false);
@@ -82,7 +94,11 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
   handlers.current.spot = (spot) => goSpot(spot);
   handlers.current.rescued = () => {
     setRescues((n) => n + 1);
-    setToast(fill(l(S.rescued), { n: rescues + 1 }));
+    const n = rescues + 1;
+    play('rescue');
+    const open = EXTRA_SUITS.some(([, need]) => need === n);
+    setToast(fill(l(S.rescuedNew), { who: MATES[rescues % MATES.length], n }) + (open ? `. ${l(S.unlock)}` : ''));
+    window.setTimeout(() => engine.current?.setMate(n), 2500);
   };
 
   useEffect(() => {
@@ -138,8 +154,14 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
     if (view === 'planet' && crew) engine.current?.setReasons((reasons[crew.id] ?? []).length);
   }, [view, crew, reasons]);
 
-  const swap = (fn: () => void) => {
+  const monthCount = Object.keys(checkins).filter((d) => d.startsWith(today.slice(0, 7))).length;
+  useEffect(() => {
+    if (view === 'planet') engine.current?.setGarden(monthCount);
+  }, [view, crewId, monthCount]);
+
+  const swap = async (fn: () => void, text = '') => {
     setFade(true);
+    await fontsFor(text);
     window.setTimeout(() => {
       fn();
       window.setTimeout(() => setFade(false), 90);
@@ -152,6 +174,8 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
     if (!e) return;
     setPicked(null);
     setBusy(true);
+    play('fly');
+    void fontsFor(l(c.name) + ('founder' in c ? (c as CustomCrew).founder : ''));
     e.flyTo(c.id, () =>
       swap(() => {
         setCrewId(c.id);
@@ -166,6 +190,13 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
         });
         e.setReasons((reasons[c.id] ?? []).length);
         e.setMyFloor(myRatio(c));
+        e.setMate(rescues);
+        e.setGarden(monthCount);
+        play('pop');
+        if (!hinted) {
+          setHinted(true);
+          if (!founding) setToast(l(S.spinHint));
+        }
         remember(c.id);
       }),
     );
@@ -179,7 +210,7 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
       setView('base');
       engine.current?.enterBase(specOf(c), l(c.name), c.ticker);
       remember(c.id);
-    });
+    }, l(c.name) + c.ticker);
   };
   const toMap = () => {
     setSheet(null);
@@ -198,16 +229,30 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
       engine.current?.land(specOf(crew), { founding: false });
       engine.current?.setReasons((reasons[crew.id] ?? []).length);
       engine.current?.setMyFloor(myRatio(crew));
-    });
+      engine.current?.setMate(rescues);
+      engine.current?.setGarden(monthCount);
+    }, l(crew.name));
   };
-  function goSpot(spot: Spot) {
+  function goSpot(any: Spot) {
+    const spot = any as PlanetSpot;
     if (!crew || busy) return;
     const e = engine.current!;
     setSheet(null);
+    play('tap');
     if (spot === 'rope') {
       setPulling(true);
+      setGood(0);
+      beat0.current = performance.now();
       e.startPull();
     } else if (spot === 'base') e.goSpot('base', () => toBase(crew));
+    else if (spot === 'rocket') e.goSpot('rocket', toMap);
+    else if (spot === 'garden') e.goSpot('garden', () => setSheet('checkin'));
+    else if (spot === 'snack')
+      e.goSpot('snack', () => {
+        e.treat();
+        play('snack');
+        setToast(l(S.snackDone));
+      });
     else e.goSpot(spot, () => setSheet(spot));
   }
   const stopPull = () => {
@@ -215,7 +260,11 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
     engine.current?.stopPull();
   };
   const heave = () => {
-    engine.current?.pull();
+    const off = (performance.now() - beat0.current) % BEAT;
+    const hit = off < 150 || off > BEAT - 130;
+    engine.current?.pull(hit ? 0.085 : 0.042);
+    play(hit ? 'perfect' : 'heave');
+    setGood((g) => (hit ? g + 1 : 0));
     setBeat((b) => b + 1);
     navigator.vibrate?.(12);
   };
@@ -229,31 +278,73 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId]);
 
+  // 폰 뒤로 가기: 창 → 통신실 → 행성 → 지도 순서로 돌아갑니다.
+  useBackGuard(view !== 'map' || Boolean(sheet) || Boolean(picked), () => {
+    if (pulling) {
+      stopPull();
+      return true;
+    }
+    if (sheet || picked) {
+      setSheet(null);
+      setPicked(null);
+      return view !== 'map';
+    }
+    if (view === 'base') {
+      toPlanet();
+      return true;
+    }
+    if (view === 'planet') toMap();
+    else if (view === 'hero') {
+      setView('map');
+      engine.current?.showMap();
+    }
+    return false;
+  });
+
   // ── 검색 ────────────────────────────────────────────────────────────
-  const q = query.trim();
+  const q = padCode(query.trim());
   const found = useMemo(() => (q ? searchCrews(q, 'ALL', all) : []), [q, all]);
   const parsed = parseCode(q);
-  const exact = parsed ? all.find((c) => c.ticker.toUpperCase() === parsed.code) : undefined;
+  // 이름이 맞는 행성이 있으면 새로 만들기보다 먼저 연결합니다.
+  const low = q.toLowerCase();
+  const exact =
+    all.find((c) => c.ticker.toLowerCase() === low) ??
+    all.find((c) => [...c.aliases, c.name.ko, c.name.en].some((a) => a.toLowerCase() === low)) ??
+    (low.length >= 3 ? found.find((c) => [...c.aliases, c.name.ko, c.name.en].some((a) => a.toLowerCase().startsWith(low))) : undefined);
+  const askUs = /^[a-z][a-z .&-]*$/i.test(q);
+  useEffect(() => {
+    if (!askUs) return setUs(null);
+    const stop = new AbortController();
+    const t = window.setTimeout(() => findUsStocks(q, stop.signal).then((items) => !stop.signal.aborted && setUs({ q, items })), 260);
+    return () => {
+      window.clearTimeout(t);
+      stop.abort();
+    };
+  }, [q, askUs]);
+  const usReady = us?.q === q ? us.items : undefined;
+  const usItems = (usReady ?? []).filter((u) => !all.some((c) => c.ticker === u.ticker));
+  /** 직접 만들기를 보여 줄지: 한국 번호이거나, 미국 목록을 불러올 수 없을 때만 */
+  const manual = parsed && !exact && (parsed.market === 'KR' || usReady === null) ? parsed : null;
   const pick = (c: Crew) => {
     setQuery('');
     setSearching(false);
     (document.activeElement as HTMLElement | null)?.blur();
     if (view === 'map') setPicked(c.id);
   };
-  const submit = () => {
-    const target = exact ?? (parsed ? undefined : found[0]);
-    if (target) {
-      pick(target);
-      if (visited.includes(target.id)) return;
-      landOn(target);
-    } else if (parsed) startCreate();
-  };
-  const startCreate = () => {
-    if (!parsed) return;
-    setCode(parsed);
+  const startCreate = (target: { code: string; market: 'KR' | 'US'; name?: string }) => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    setCode(target);
     setSearching(false);
     setPicked(null);
     setSheet('create');
+  };
+  const submit = () => {
+    if (exact) {
+      pick(exact);
+      if (!visited.includes(exact.id)) landOn(exact);
+    } else if (usItems[0]) startCreate({ code: usItems[0].ticker, market: 'US', name: usItems[0].name });
+    else if (manual) startCreate(manual);
+    else if (found[0]) pick(found[0]);
   };
 
   const pickedCrew = all.find((c) => c.id === picked) ?? null;
@@ -277,8 +368,8 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
                 onClick={() => handlers.current.planet(c.id)}
                 className="sp-label pointer-events-auto flex min-h-11 flex-col items-center justify-center rounded-[16px] bg-surface/95 px-3 py-1 leading-tight shadow-card"
               >
-                <span className="max-w-[9.5rem] truncate text-[15px] font-extrabold text-ink">{l(c.name)}</span>
-                <span className="text-[13px] font-semibold text-ink-soft">{c.ticker}</span>
+                <span className="max-w-[9.5rem] truncate text-[16px] text-ink">{l(c.name)}</span>
+                <span className="text-[14px] text-ink-soft">{c.ticker}</span>
               </button>
             ))}
           {view === 'planet' && (
@@ -287,7 +378,7 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
             </span>
           )}
           {view === 'planet' &&
-            (['rope', 'base', 'reason', 'elevator', 'satellite'] as const).map((k) => (
+            (['rope', 'base', 'reason', 'elevator', 'satellite', 'snack', 'garden', 'rocket'] as const).map((k) => (
               <button
                 key={k}
                 ref={(el) => engine.current?.registerLabel(`s:${k}`, el) ?? undefined}
@@ -347,17 +438,30 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
                     <span className="text-[14px] text-ink-soft">{c.ticker}</span>
                   </button>
                 ))}
-                {parsed && !exact && (
+                {usItems.map((u) => (
+                  <button key={u.ticker} type="button" data-testid={`us-${u.ticker}`} onClick={() => startCreate({ code: u.ticker, market: 'US', name: u.name })} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[16px] px-3 text-left hover:bg-surface-2">
+                    <span className="truncate">{u.name}</span>
+                    <span className="flex shrink-0 items-center gap-2 text-[14px] text-ink-soft">
+                      {u.ticker}
+                      <span className="rounded-pill bg-accent-soft px-2 py-0.5 text-[13px] text-accent-ink">{l(S.newPlanet)}</span>
+                    </span>
+                  </button>
+                ))}
+                {askUs && usReady === undefined && !found.length && <p className="p-3 text-[15px] text-ink-soft">{l(S.checking)}</p>}
+                {parsed?.market === 'US' && usReady && !usReady.length && !found.length && (
+                  <p className="p-3 text-[15px] text-ink-soft" data-testid="space-unlisted">{l(S.notListed)}</p>
+                )}
+                {manual && (
                   <div className="p-3" data-testid="space-unknown">
-                    <p className="text-[17px] font-extrabold">{l(S.notFound)}</p>
-                    <p className="mt-0.5 text-[15px] text-ink-soft">{fill(l(S.notFoundBody), { code: parsed.code })}</p>
-                    <button type="button" onClick={startCreate} data-testid="space-found" className={cn(primaryBtn, 'mt-3 w-full')}>
+                    <p className="sp-title text-[19px]">{l(S.notFound)}</p>
+                    <p className="mt-0.5 text-[15px] text-ink-soft">{fill(l(S.notFoundBody), { code: manual.code })}</p>
+                    <button type="button" onClick={() => startCreate(manual)} data-testid="space-found" className={cn(primaryBtn, 'mt-3 w-full')}>
                       <Flag className="size-5" aria-hidden="true" />
                       {l(S.notFoundCta)}
                     </button>
                   </div>
                 )}
-                {!found.length && !parsed && <p className="p-3 text-[15px] leading-relaxed text-ink-soft">{l(S.noMatch)}</p>}
+                {!found.length && !parsed && !askUs && <p className="p-3 text-[15px] leading-relaxed text-ink-soft">{l(S.noMatch)}</p>}
               </div>
             )}
           </div>
@@ -399,7 +503,23 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
               <button type="button" onClick={() => landOn(pickedCrew)} data-testid="go-land" className={visited.includes(pickedCrew.id) ? plainBtn : primaryBtn}>
                 {l(S.land)}
               </button>
+              <button type="button" aria-pressed={favorites.includes(pickedCrew.id)} onClick={() => (play('pop'), onToggleFavorite(pickedCrew.id))} data-testid="card-star" className={plainBtn}>
+                <Star className="size-5" fill={favorites.includes(pickedCrew.id) ? 'currentColor' : 'none'} aria-hidden="true" />
+                {l(favorites.includes(pickedCrew.id) ? S.unstar : S.star)}
+              </button>
             </div>
+            {'custom' in pickedCrew && (
+              <ManagePlanet
+                key={pickedCrew.id}
+                name={l(pickedCrew.name)}
+                onRename={(name) => setCustom((p) => p.map((c) => (c.id === pickedCrew.id ? { ...c, name: { ko: name, en: name }, aliases: [c.ticker, name] } : c)))}
+                onDelete={() => {
+                  setPicked(null);
+                  setCustom((p) => p.filter((c) => c.id !== pickedCrew.id));
+                  if (favorites.includes(pickedCrew.id)) onToggleFavorite(pickedCrew.id);
+                }}
+              />
+            )}
           </Sheet>
         )}
 
@@ -422,10 +542,22 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
           </div>
         )}
 
+        {view === 'planet' && !pulling && !sheet && !busy && (
+          <>
+            <button type="button" aria-label={l(S.turnL)} data-testid="turn-left" onClick={() => engine.current?.rotate(-1.05)} className="absolute top-[70px] left-3 z-10 grid size-11 place-items-center rounded-pill bg-surface/90 text-ink shadow-card">
+              <ChevronLeft className="size-6" aria-hidden="true" />
+            </button>
+            <button type="button" aria-label={l(S.turnR)} data-testid="turn-right" onClick={() => engine.current?.rotate(1.05)} className="absolute top-[70px] left-16 z-10 grid size-11 place-items-center rounded-pill bg-surface/90 text-ink shadow-card">
+              <ChevronRight className="size-6" aria-hidden="true" />
+            </button>
+          </>
+        )}
+        {(view === 'map' || (view === 'planet' && !pulling)) && !sheet && !pickedCrew && <SoundButton className={cn('absolute right-3 z-10', view === 'map' ? 'top-[76px]' : 'top-[78px]')} />}
+
         {/* 행성 아래쪽 버튼 */}
         {view === 'planet' && crew && !pulling && !sheet && !busy && (
-          <div className="absolute inset-x-3 bottom-3 z-10 mx-auto grid max-w-[460px] grid-cols-[1.25fr_1fr_1fr_1fr] gap-2">
-            <button type="button" onClick={() => goSpot('rope')} data-testid="act-rope" className="min-h-16 rounded-[20px] bg-accent text-[19px] font-black text-accent-on shadow-lift active:scale-95">
+          <div className="absolute inset-x-3 bottom-3 z-10 mx-auto grid max-w-[460px] grid-cols-[1.25fr_1fr_1fr_1fr] gap-2 short:right-3 short:left-auto short:mx-0 short:w-[250px] short:grid-cols-2">
+            <button type="button" onClick={() => goSpot('rope')} data-testid="act-rope" className="min-h-16 rounded-[20px] bg-accent text-[23px] text-accent-on shadow-lift active:scale-95">
               {l(S.pull1)}
               {l(S.pull2)}!
             </button>
@@ -434,7 +566,7 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
               ['checkin', S.checkin, HeartPulse, () => setSheet('checkin')],
               ['reason', S.reason, PackageOpen, () => goSpot('reason')],
             ] as const).map(([key, label, Icon, run]) => (
-              <button key={key} type="button" onClick={run} data-testid={`act-${key}`} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[20px] bg-surface text-[13.5px] font-bold text-ink shadow-lift active:scale-95">
+              <button key={key} type="button" onClick={run} data-testid={`act-${key}`} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[20px] bg-surface text-[15px] text-ink shadow-lift active:scale-95">
                 <Icon className="size-5" aria-hidden="true" />
                 {l(label)}
               </button>
@@ -444,7 +576,7 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
 
         {/* 영차 밧줄 */}
         {pulling && (
-          <div className="absolute inset-x-3 bottom-3 z-10 mx-auto max-w-[460px] rounded-[26px] bg-surface p-4 shadow-lift md:right-5 md:bottom-5 md:left-auto md:w-[400px]">
+          <div className="absolute inset-x-3 bottom-3 z-10 mx-auto max-w-[460px] rounded-[26px] bg-surface p-4 shadow-lift sm:right-4 sm:bottom-4 sm:left-auto sm:w-[330px] short:p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[17px] font-extrabold">{l(S.pullTitle)}</p>
               <button type="button" onClick={stopPull} data-testid="pull-stop" className="min-h-11 shrink-0 px-2 text-[15px] font-bold text-ink-soft">
@@ -454,16 +586,17 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
             <div className="mt-1 h-3.5 overflow-hidden rounded-pill bg-line">
               <span ref={bar} data-testid="pull-bar" className="block h-full origin-left rounded-pill bg-accent" style={{ transform: 'scaleX(0)' }} />
             </div>
-            <button type="button" onPointerDown={heave} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && heave()} data-testid="pull" className="mt-3 min-h-24 w-full touch-manipulation rounded-[24px] bg-accent text-[44px] leading-none font-black text-accent-on select-none active:scale-[0.96]">
+            <button type="button" onPointerDown={heave} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && heave()} data-testid="pull" className="sp-beat mt-3 min-h-24 w-full touch-manipulation rounded-[24px] bg-accent text-[44px] leading-none font-black text-accent-on select-none active:scale-[0.96]">
               {l(beat % 2 ? S.pull2 : S.pull1)}!
             </button>
-            <p className="mt-2 text-center text-[14px] text-ink-soft">{l(S.pullHint)}</p>
+            <p className={cn('mt-2 text-center text-[15px]', good ? 'text-accent-ink' : 'text-ink-soft')} data-testid="beat-note">{good ? `${l(S.perfect)} ×${good}` : l(S.beatHint)}</p>
           </div>
         )}
 
         {view === 'hero' && (
           <Wardrobe
             look={look}
+            rescues={rescues}
             onChange={setLook}
             onClose={() => {
               setView('map');
@@ -476,7 +609,7 @@ export default function SpaceScreen({ mindGuard, openId, onOpened, onList }: { m
             code={code}
             onClose={() => setSheet(null)}
             onCreate={(c) => {
-              setCustom((prev) => [...prev, c]);
+              setCustom((prev) => [...prev.filter((x) => x.id !== c.id), c]);
               setSheet(null);
               setQuery('');
               setBusy(true);
@@ -607,7 +740,7 @@ function Comms({ crew, mindGuard, onSent }: { crew: Crew; mindGuard: boolean; on
   );
 }
 
-function Wardrobe({ look, onChange, onClose }: { look: HeroLook; onChange: (l: HeroLook) => void; onClose: () => void }) {
+function Wardrobe({ look, rescues, onChange, onClose }: { rescues: number; look: HeroLook; onChange: (l: HeroLook) => void; onClose: () => void }) {
   const { l } = useI18n();
   const swatch = (label: string, key: 'suit' | 'cape' | 'skin' | 'hair', colors: (string | null)[]) => (
     <div>
@@ -634,7 +767,12 @@ function Wardrobe({ look, onChange, onClose }: { look: HeroLook; onChange: (l: H
   return (
     <Sheet title={l(S.shop)} onClose={onClose} testId="sheet-shop">
       <div className="space-y-4">
-        {swatch(l(S.suit), 'suit', SUITS)}
+        {swatch(l(S.suit), 'suit', [...SUITS, ...EXTRA_SUITS.filter(([, n]) => rescues >= n).map(([c]) => c)])}
+        {EXTRA_SUITS.some(([, n]) => rescues < n) && (
+          <p className="-mt-2 text-[14px] text-ink-soft">
+            {l(S.suit)} +1: {fill(l(S.locked), { n: EXTRA_SUITS.find(([, n]) => rescues < n)![1] })}
+          </p>
+        )}
         {swatch(l(S.cape), 'cape', [null, ...CAPES])}
         <div>
           <p className="mb-1.5 text-[15px] font-bold">{l(S.role)}</p>
@@ -654,9 +792,9 @@ function Wardrobe({ look, onChange, onClose }: { look: HeroLook; onChange: (l: H
   );
 }
 
-function CreateSheet({ code, onClose, onCreate }: { code: { code: string; market: 'KR' | 'US' }; onClose: () => void; onCreate: (c: CustomCrew) => void }) {
+function CreateSheet({ code, onClose, onCreate }: { code: { code: string; market: 'KR' | 'US'; name?: string }; onClose: () => void; onCreate: (c: CustomCrew) => void }) {
   const { l } = useI18n();
-  const [name, setName] = useState('');
+  const [name, setName] = useState((code.name ?? '').slice(0, 24));
   const [price, setPrice] = useState('');
   const [founder, setFounder] = useState('');
   const [err, setErr] = useState<'name' | 'price' | null>(null);
@@ -669,15 +807,16 @@ function CreateSheet({ code, onClose, onCreate }: { code: { code: string; market
           const p = parseNumber(price);
           if (!name.trim()) return setErr('name');
           if (p === null || p <= 0) return setErr('price');
-          onCreate(makeCrew(code.code, code.market, name.trim().slice(0, 16), p, founder.trim().slice(0, 8) || l(S.me)));
+          onCreate(makeCrew(code.code, code.market, name.trim().slice(0, 24), p, founder.trim().slice(0, 8) || l(S.me)));
         }}
       >
         <label className="block text-[15px] font-bold">
           {l(S.name)}
           <span className="mt-1 flex items-center gap-1">
-            <input value={name} maxLength={16} onChange={(e) => (setName(e.target.value), setErr(null))} data-testid="new-name" className={field} />
+            <input value={name} maxLength={24} onChange={(e) => (setName(e.target.value), setErr(null))} data-testid="new-name" className={field} />
             <MicButton onText={setName} />
           </span>
+          {err !== 'name' && <span className="mt-1 block text-[14px] font-normal text-ink-soft">{l(code.name ? S.officialName : S.krManual)}</span>}
           {err === 'name' && <span className="mt-1 block text-[14px] text-danger">{l(S.needName)}</span>}
         </label>
         <label className="block text-[15px] font-bold">
@@ -799,5 +938,38 @@ function ElevatorSheet({ crew, mindGuard, value, onChange, onClose }: { crew: Cr
         </div>
       )}
     </Sheet>
+  );
+}
+
+function ManagePlanet({ name, onRename, onDelete }: { name: string; onRename: (name: string) => void; onDelete: () => void }) {
+  const { l } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(name);
+  const [sure, setSure] = useState(false);
+  if (editing)
+    return (
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (draft.trim()) onRename(draft.trim().slice(0, 24));
+          setEditing(false);
+        }}
+      >
+        <input value={draft} maxLength={24} onChange={(e) => setDraft(e.target.value)} aria-label={l(S.name)} data-testid="rename-input" className={field} />
+        <button type="submit" data-testid="rename-save" className={cn(plainBtn, 'shrink-0')}>{l(S.save)}</button>
+      </form>
+    );
+  return (
+    <div className="mt-2 flex justify-between text-[15px] text-ink-soft">
+      <button type="button" onClick={() => setEditing(true)} data-testid="rename" className="inline-flex min-h-11 items-center gap-1.5">
+        <Pencil className="size-4" aria-hidden="true" />
+        {l(S.edit)}
+      </button>
+      <button type="button" onClick={() => (sure ? onDelete() : setSure(true))} data-testid="delete" className={cn('inline-flex min-h-11 items-center gap-1.5', sure && 'text-danger')}>
+        <Trash2 className="size-4" aria-hidden="true" />
+        {l(sure ? S.delSure : S.del)}
+      </button>
+    </div>
   );
 }

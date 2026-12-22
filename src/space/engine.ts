@@ -9,7 +9,9 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { Hero, crowdLook, type HeroLook } from './hero';
 
 export type View = 'map' | 'planet' | 'base' | 'hero';
-export type Spot = 'rope' | 'base' | 'reason' | 'elevator' | 'satellite' | 'flag';
+export type PlanetSpot = 'rope' | 'base' | 'reason' | 'elevator' | 'satellite' | 'flag' | 'garden' | 'snack' | 'rocket';
+export type StationSpot = 'telescope' | 'signal' | 'comet' | 'post' | 'school' | 'stars';
+export type Spot = PlanetSpot | StationSpot;
 
 export interface PlanetSpec {
   id: string;
@@ -49,6 +51,28 @@ const deg = (d: number) => (d * Math.PI) / 180;
 /** theta: 꼭대기에서 내려온 각도, phi: 정면 기준 좌우 각도 */
 const dir = (theta: number, phi: number) =>
   new THREE.Vector3(Math.sin(deg(theta)) * Math.sin(deg(phi)), Math.cos(deg(theta)), Math.sin(deg(theta)) * Math.cos(deg(phi)));
+
+/** 장소 위치: [서는 자리 θ, φ, 건물 θ, φ, 이름표 높이] — 한 바퀴를 돌며 볼거리가 이어지게 둡니다. */
+export const PLACES: Record<Spot, [number, number, number, number, number]> = {
+  rope: [16, -58, 27, -58, 2.0],
+  base: [31, 47, 30, 66, 3.0],
+  reason: [43, 24, 47, 30, 1.5],
+  elevator: [13, 30, 0, 0, 0],
+  flag: [39, -15, 42, -20, 2],
+  satellite: [24, -20, 0, 0, 0],
+  snack: [35, 122, 32, 135, 2.6],
+  garden: [40, 176, 40, 188, 1.5],
+  rocket: [36, -118, 32, -130, 3.4],
+  telescope: [24, 8, 0, 0, 5.2],
+  signal: [38, -16, 34, -31, 3.0],
+  comet: [38, 18, 34, 33, 2.4],
+  post: [38, 92, 34, 106, 2.9],
+  school: [38, 162, 34, 176, 2.9],
+  stars: [38, -122, 34, -108, 3.3],
+};
+const STATION: StationSpot[] = ['telescope', 'signal', 'comet', 'post', 'school', 'stars'];
+const PLANET: PlanetSpot[] = ['rope', 'base', 'reason', 'elevator', 'satellite', 'snack', 'garden', 'rocket'];
+
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -138,7 +162,7 @@ function textTexture(lines: { text: string; size: number; color: string; weight?
   let y = (h - total) / 2;
   for (const l of lines) {
     let size = l.size;
-    const font = () => `${l.weight ?? 700} ${size}px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif`;
+    const font = () => `400 ${size}px Jua, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif`;
     x.font = font();
     while (x.measureText(l.text).width > w * 0.88 && size > 10) {
       size -= 2;
@@ -177,7 +201,19 @@ export class SpaceEngine {
   private raf = 0;
   private last = 0;
   private tweens: Tween[] = [];
-  private labels = new Map<string, { el: HTMLElement; pos: () => THREE.Vector3 | null }>();
+  private labels = new Map<string, { el: HTMLElement; pos: () => THREE.Vector3 | null; normal?: THREE.Vector3 }>();
+  private station = false;
+  private quality = 0;
+  private lockQuality = new URLSearchParams(location.search).get('q') === 'high';
+  private frames = 0;
+  private frameSum = 0;
+  private spin = 0;
+  private comets = new THREE.Group();
+  private starSign = new THREE.Group();
+  private scope = new THREE.Group();
+  private garden = new THREE.Group();
+  private guides: Hero[] = [];
+  private party: { at: THREE.Vector3; left: number } | null = null;
   private labelEls = new Map<string, HTMLElement>();
   private look: HeroLook;
   private lampColor: string | null = null;
@@ -273,7 +309,7 @@ export class SpaceEngine {
     if (!w || !h) return;
     this.w = w;
     this.h = h;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, w < 700 ? 1.75 : 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.quality ? 1.25 : w < 700 ? 1.75 : 2));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -445,20 +481,21 @@ export class SpaceEngine {
 
   private placeLabels() {
     this.labels.clear();
-    const on = (key: string, pos: () => THREE.Vector3 | null) => {
+    const on = (key: string, pos: () => THREE.Vector3 | null, normal?: THREE.Vector3) => {
       const el = this.labelEls.get(key);
-      if (el) this.labels.set(key, { el, pos });
+      if (el) this.labels.set(key, { el, pos, normal });
     };
     if (this.view === 'map') {
       this.mapPlanets.forEach((obj, id) =>
         on(`p:${id}`, () => obj.position.clone().add(new THREE.Vector3(0, -(obj.userData.size as number) - 0.12, 0))),
       );
     } else if (this.view === 'planet' && !this.pulling) {
-      on('s:rope', () => this.surface(dir(27, -58), 1.75));
-      on('s:base', () => this.surface(dir(30, 66), 2.5));
-      on('s:reason', () => this.surface(dir(47, 30), 1.35));
-      on('s:elevator', () => new THREE.Vector3(1.2, R + TOWER * 0.42, 0.4));
-      on('s:satellite', () => this.satellite.position.clone().add(new THREE.Vector3(0, -1.15, 0)));
+      for (const k of this.station ? STATION : PLANET) {
+        const [, , t, f, up] = PLACES[k];
+        if (k === 'elevator') on('s:elevator', () => new THREE.Vector3(0, R + TOWER * 0.42, 0).add(this.side(1.5)));
+        else if (k === 'satellite') on('s:satellite', () => this.satellite.position.clone().add(new THREE.Vector3(0, -1.15, 0)));
+        else on(`s:${k}`, () => this.surface(dir(t, f), up), t ? dir(t, f) : undefined);
+      }
     }
     if (this.view === 'planet') on('s:me', () => this.player.hero.root.position.clone().multiplyScalar(1 + 2.35 / R));
     this.labelEls.forEach((el, key) => {
@@ -470,7 +507,7 @@ export class SpaceEngine {
   /** 점검용: 한 화면에 그리는 양 */
   stats() {
     const { calls, triangles } = this.renderer.info.render;
-    return { calls, triangles };
+    return { calls, triangles, geometries: this.renderer.info.memory.geometries, quality: this.quality, yaw: this.yaw };
   }
 
   refreshLabels() {
@@ -523,6 +560,13 @@ export class SpaceEngine {
   private zoomX = 0;
 
   // ── 종목 행성 ─────────────────────────────────────────────────────────
+  /** 지금 화면 기준 오른쪽으로 n만큼 */
+  private side(n: number) {
+    return new THREE.Vector3(Math.cos(this.yaw) * n, 0, -Math.sin(this.yaw) * n);
+  }
+  private toCam() {
+    return new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+  }
   private surface(d: THREE.Vector3, up = 0) {
     return d.clone().multiplyScalar(R * (1 + this.height(d) * 0.05) + up);
   }
@@ -556,7 +600,15 @@ export class SpaceEngine {
     (this.scenes.planet.background as THREE.Color).set(night ? '#34477a' : '#8fbdf0');
   }
 
-  land(spec: PlanetSpec, opts: { founding: boolean; onReady?: () => void }) {
+  land(spec: PlanetSpec, opts: { founding: boolean; station?: boolean; onReady?: () => void }) {
+    this.station = Boolean(opts.station);
+    this.party = null;
+    this.spin = 0;
+    this.guides.forEach((h) => h.dispose());
+    this.guides = [];
+    this.mate?.dispose();
+    this.mate = null;
+    this.myLight = null;
     this.spec = spec;
     this.view = 'planet';
     this.tweens = [];
@@ -567,7 +619,6 @@ export class SpaceEngine {
     this.height = bumps(spec.seed);
     this.world.remove(this.player.hero.root);
     [...this.crowd, ...this.pullers].forEach((k) => k.hero.dispose());
-    this.mate?.dispose();
     disposeTree(this.world);
     this.world.clear();
     this.crowd = [];
@@ -591,11 +642,14 @@ export class SpaceEngine {
     const greens = ['#8fc07a', '#b4d47c', '#f3b7ae', '#f6d58a'].map((k) => new THREE.Color(k));
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
-    const spots = [dir(18, -58), dir(28, -58), dir(38, -58), dir(30, 66), dir(47, 30), dir(27, 6), dir(42, -16), dir(36, 20)];
+    const spots = [dir(27, 6), dir(36, 20)].concat(
+      this.station ? [] : [dir(18, -58), dir(38, -58), dir(42, -16)],
+      (this.station ? STATION : PLANET).flatMap((k) => [dir(PLACES[k][0], PLACES[k][1]), dir(PLACES[k][2], PLACES[k][3])]),
+    );
     const free = (d: THREE.Vector3, gap: number) => !spots.some((k) => k.distanceTo(d) < gap);
     for (let i = 0; i < N; i++) {
-      const d = dir(24 + r() * 70, r() * 360);
-      const k = free(d, 0.3) && !(d.z > 0.35 && Math.abs(d.x) < 0.42) ? 0.75 + r() * 0.7 : 0.0001;
+      const d = dir(46 + r() * 48, r() * 360);
+      const k = free(d, 0.36) ? 0.75 + r() * 0.7 : 0.0001;
       q.setFromUnitVectors(UP, d);
       const at = (up: number) => this.surface(d, up * k);
       trunk.setMatrixAt(i, m.compose(at(0.2), q, new THREE.Vector3(k, k, k)));
@@ -613,16 +667,20 @@ export class SpaceEngine {
     for (let i = 0; i < 9; i++) {
       const p = puff(spec.seed + i, 0.7 + (i % 3) * 0.28);
       const a = (i / 9) * Math.PI * 2;
-      p.position.set(Math.sin(a) * (7.5 + (i % 2) * 3), R + 0.5 + ((i * 7) % 9), Math.cos(a) * 5 - 5);
+      p.position.set(Math.sin(a) * (7.5 + (i % 2) * 3), R + 0.5 + ((i * 7) % 9), Math.cos(a) * (7.5 + (i % 2) * 3));
       p.userData.x = p.position.x;
       this.clouds.push(p);
       w.add(p);
     }
 
-    this.buildTower(spec);
-    this.buildDome();
-    this.buildFlag(spec);
-    this.buildSatellite();
+    if (this.station) this.buildStation();
+    else {
+      this.buildTower(spec);
+      this.buildDome();
+      this.buildFlag(spec);
+      this.buildSatellite();
+      this.buildBackside();
+    }
     this.pods = new THREE.Group();
     w.add(this.pods);
 
@@ -633,11 +691,11 @@ export class SpaceEngine {
     this.player.hero.pose = 'idle';
     this.stand(this.player.hero.root, this.player.at);
     this.player.hero.root.scale.setScalar(HERO_SCALE * 1.12);
-    const total = spec.crowd ? 26 : 13;
+    const total = Math.round((this.station ? 14 : spec.crowd ? 26 : 13) * (this.quality >= 2 ? 0.6 : 1));
     for (let i = 0; i < total; i++) {
       const hero = new Hero(crowdLook(i));
       hero.root.scale.setScalar(HERO_SCALE * (0.84 + ((i * 5) % 4) * 0.07));
-      const puller = i < 5;
+      const puller = !this.station && i < 5;
       const at = puller ? dir(14 + i * 5.4, -58) : dir(26 + ((i * 11) % 26), -28 + ((i * 17) % 70));
       const wk: Walker = { hero, at, goal: null, face: new THREE.Vector3(0, 0, 1), wait: r() * 3, pace: 1.9 + r() * 1.3, herd: i % 3 };
       w.add(hero.root);
@@ -679,6 +737,7 @@ export class SpaceEngine {
     } else {
       const root = this.player.hero.root;
       const d = this.player.at.clone();
+      if (this.station) root.position.copy(this.surface(d));
       this.tween(0.75, (k) => {
         const drop = (1 - k) ** 2 * 5;
         root.position.copy(this.surface(d, drop));
@@ -774,6 +833,7 @@ export class SpaceEngine {
   }
 
   private placeCapsule() {
+    if (this.station) return;
     const y = 1.1 + this.progress * (TOWER * 0.78 - 0.75);
     this.capsule.position.y = y;
     if (this.ropeV) {
@@ -859,6 +919,256 @@ export class SpaceEngine {
     this.pickables.push({ obj: g, spot: 'satellite' });
   }
 
+  /** 행성 뒤쪽: 간식 수레, 신고 꽃밭, 돌아가는 로켓 */
+  private buildBackside() {
+    const w = this.world;
+    const cart = new THREE.Group();
+    const add = (to: THREE.Group, g: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
+      const m = new THREE.Mesh(g, lambert(color));
+      m.position.set(x, y, z);
+      to.add(m);
+      return m;
+    };
+    add(cart, box(1.9, 0.8, 1), '#fbfaf7', 0, 0.62, 0);
+    add(cart, box(2.05, 0.14, 1.15), '#d9a56a', 0, 1.06, 0);
+    for (const x of [-0.82, 0.82]) add(cart, new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), '#cfdcf2', x, 1.6, 0.4);
+    for (let i = 0; i < 6; i++) add(cart, new THREE.CapsuleGeometry(0.19, 0.95, 6, 12).rotateX(Math.PI / 2), i % 2 ? '#fbfaf7' : ORANGE, -0.92 + i * 0.37, 2.24, 0.1);
+    for (const x of [-0.6, 0.6]) add(cart, new THREE.CylinderGeometry(0.28, 0.28, 0.12, 20).rotateX(Math.PI / 2), '#41557f', x, 0.28, 0.55);
+    for (let i = 0; i < 4; i++) {
+      // 붕어빵
+      const f = add(cart, new THREE.SphereGeometry(0.16, 14, 10).scale(1.35, 0.7, 0.8), '#c98544', -0.62 + i * 0.41, 1.22, 0.28);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 8).rotateZ(-Math.PI / 2), f.material);
+      tail.position.set(-0.24, 0, 0);
+      f.add(tail);
+    }
+    this.stand(cart, dir(32, 135), dir(60, 135));
+    w.add(cart);
+    this.pickables.push({ obj: cart, spot: 'snack' });
+    const cook = new Hero(crowdLook(9));
+    cook.root.scale.setScalar(HERO_SCALE);
+    cook.pose = 'wave';
+    this.stand(cook.root, dir(25.5, 135), dir(60, 135));
+    w.add(cook.root);
+    this.guides.push(cook);
+
+    this.garden = new THREE.Group();
+    w.add(this.garden);
+    this.pickables.push({ obj: this.garden, spot: 'garden' });
+
+    const rocket = this.ship.clone();
+    rocket.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.geometry = m.geometry.clone();
+        m.material = (m.material as THREE.Material).clone();
+      }
+    });
+    const flame = rocket.getObjectByName('flame');
+    if (flame) flame.visible = false;
+    rocket.scale.setScalar(4.2);
+    rocket.quaternion.identity();
+    const pad = new THREE.Group();
+    add(pad, new THREE.CylinderGeometry(1.25, 1.4, 0.24, 32), '#cfdcf2', 0, 0.08, 0);
+    rocket.position.set(0, 1.65, 0);
+    pad.add(rocket);
+    this.stand(pad, dir(32, -130), dir(60, -130));
+    w.add(pad);
+    this.pickables.push({ obj: pad, spot: 'rocket' });
+  }
+
+  /** 이번 달 생존 신고 횟수만큼 꽃이 핍니다. */
+  setGarden(count: number) {
+    if (this.station) return;
+    disposeTree(this.garden);
+    this.garden.clear();
+    const colors = ['#f2bf4e', '#e58aa0', '#fbfaf7', '#9a86cf', '#ee7443'];
+    for (let i = 0; i < 15; i++) {
+      const g = new THREE.Group();
+      const live = i < count;
+      const stem = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, live ? 0.42 : 0.06, 4, 8), lambert('#6f9f58'));
+      stem.position.y = live ? 0.25 : 0.06;
+      g.add(stem);
+      if (live) {
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2;
+          const petal = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 8), lambert(colors[i % 5]));
+          petal.position.set(Math.cos(a) * 0.13, 0.62 + Math.sin(a) * 0.13, 0);
+          petal.scale.z = 0.6;
+          g.add(petal);
+        }
+        const heart = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), lambert('#a8713c'));
+        heart.position.set(0, 0.62, 0.05);
+        g.add(heart);
+      }
+      const d = dir(35 + Math.floor(i / 5) * 5, 180 + (i % 5) * 4.4);
+      this.stand(g, d, dir(70, 188));
+      this.garden.add(g);
+    }
+    this.sun.shadow.needsUpdate = true;
+  }
+
+  /** 주식 나침반: 우주 관측소 */
+  private buildStation() {
+    const w = this.world;
+    const put = (spot: StationSpot, build: (g: THREE.Group, add: (geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => THREE.Mesh) => void) => {
+      const g = new THREE.Group();
+      build(g, (geo, color, x, y, z) => {
+        const m = new THREE.Mesh(geo, lambert(color));
+        m.position.set(x, y, z);
+        g.add(m);
+        return m;
+      });
+      const [t0, f0, t, f] = PLACES[spot];
+      this.stand(g, dir(t, f), t ? dir(70, f) : undefined);
+      if (!t) g.position.y -= 0.1;
+      w.add(g);
+      this.pickables.push({ obj: g, spot });
+      if (t) {
+        const h = new Hero(crowdLook(STATION.indexOf(spot) * 3 + 2));
+        h.root.scale.setScalar(HERO_SCALE);
+        h.pose = 'wave';
+        this.stand(h.root, dir(t + 9, f + (f > t0 && f < 90 ? -14 : 14) * 0.6), dir(70, f0));
+        w.add(h.root);
+        this.guides.push(h);
+      }
+    };
+    const house = (add: (geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => THREE.Mesh, wall: string, roof: string) => {
+      add(box(2.1, 1.35, 1.5), wall, 0, 0.7, 0);
+      add(new THREE.CapsuleGeometry(0.86, 1.25, 8, 24).rotateZ(Math.PI / 2).scale(1, 0.62, 1), roof, 0, 1.42, 0);
+      add(box(0.52, 0.82, 0.12), '#41557f', 0, 0.45, 0.74);
+      for (const x of [-0.68, 0.68]) add(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 20).rotateX(Math.PI / 2), '#fbe2ae', x, 0.86, 0.75);
+    };
+
+    put('telescope', (g, add) => {
+      add(new THREE.CylinderGeometry(1.5, 1.75, 0.9, 36), '#fbfaf7', 0, 0.4, 0);
+      add(new THREE.TorusGeometry(1.5, 0.09, 10, 40).rotateX(Math.PI / 2), ORANGE, 0, 0.86, 0);
+      add(new THREE.SphereGeometry(1.42, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2), '#9fb6de', 0, 0.88, 0);
+      this.scope = new THREE.Group();
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.46, 3.1, 28), lambert('#fbfaf7'));
+      const lip = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.12, 12, 32).rotateX(Math.PI / 2), lambert(ORANGE));
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.58, 28).rotateX(-Math.PI / 2), lambert('#41557f', { roughness: 0.2 }));
+      lip.position.y = 1.55;
+      lens.position.y = 1.53;
+      const small = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.7, 6, 14), lambert('#6f86b8'));
+      small.position.set(0.68, -0.2, 0);
+      const tilt = new THREE.Group();
+      tilt.add(tube, lip, lens, small);
+      tilt.rotation.x = 0.62;
+      tilt.position.y = 1.2;
+      this.scope.add(tilt);
+      this.scope.position.y = 1.35;
+      g.add(this.scope);
+    });
+    put('signal', (g, add) => {
+      add(new THREE.CylinderGeometry(0.55, 0.65, 0.2, 24), '#cfdcf2', 0, 0.08, 0);
+      add(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 12), '#fbfaf7', 0, 0.7, 0);
+      add(box(0.95, 2.0, 0.62), '#41557f', 0, 1.95, 0);
+      ['#e0654c', '#f2bf4e', '#7fb566'].forEach((c, i) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14), new THREE.MeshBasicMaterial({ color: c }));
+        m.scale.z = 0.5;
+        m.position.set(0, 2.52 - i * 0.57, 0.31);
+        g.add(m);
+      });
+    });
+    put('comet', (g, add) => {
+      add(new THREE.CylinderGeometry(1.0, 1.15, 0.24, 30), '#fbfaf7', 0, 0.08, 0);
+      add(new THREE.TorusGeometry(0.92, 0.07, 10, 34).rotateX(Math.PI / 2), ORANGE, 0, 0.22, 0);
+      add(new THREE.CylinderGeometry(0.12, 0.16, 0.9, 12), '#cfdcf2', 0, 0.62, 0);
+      const dish = add(new THREE.SphereGeometry(0.78, 28, 12, 0, Math.PI * 2, 0, 1), '#fbfaf7', 0, 1.62, -0.1);
+      (dish.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+      dish.rotation.x = Math.PI - 0.75;
+      add(new THREE.SphereGeometry(0.11, 12, 10), ORANGE, 0, 1.75, 0.32);
+      void g;
+    });
+    put('post', (g, add) => {
+      house(add, '#fbfaf7', '#5b8fd6');
+      const tex = textTexture([{ text: '공시', size: 110, color: '#2f4372' }], 256, 160, '#fbfaf7');
+      const sign = new THREE.Mesh(box(0.95, 0.58, 0.1), new THREE.MeshStandardMaterial({ color: '#fbfaf7' }));
+      sign.position.set(0, 1.62, 0.86);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.48), new THREE.MeshBasicMaterial({ map: tex }));
+      face.position.set(0, 1.62, 0.92);
+      g.add(sign, face);
+      add(new THREE.CapsuleGeometry(0.2, 0.42, 6, 16), ORANGE, 1.42, 0.55, 0.3);
+      add(box(0.3, 0.06, 0.06), '#41557f', 1.42, 0.68, 0.5);
+    });
+    put('school', (g, add) => {
+      house(add, '#fbe2ae', '#e58aa0');
+      const tex = textTexture([{ text: '학교', size: 110, color: '#fbfaf7' }], 256, 160, '#4f8f56');
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.56), new THREE.MeshBasicMaterial({ map: tex }));
+      const back = new THREE.Mesh(box(1.02, 0.68, 0.1), lambert('#a87c5b'));
+      back.position.set(0, 1.66, 0.86);
+      face.position.set(0, 1.66, 0.92);
+      g.add(back, face);
+      add(new THREE.SphereGeometry(0.17, 14, 10), '#f2bf4e', 0, 2.12, 0);
+    });
+    put('stars', (g, add) => {
+      add(new THREE.SphereGeometry(1.35, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.42, 1), '#a9cb7c', 0, 0, 0);
+      this.starSign = new THREE.Group();
+      this.starSign.position.set(0, 1.0, 0);
+      g.add(this.starSign);
+    });
+    this.comets = new THREE.Group();
+    w.add(this.comets);
+  }
+
+  /** 관심 종목 수만큼 별이 이어집니다. */
+  setStars(count: number) {
+    disposeTree(this.starSign);
+    this.starSign.clear();
+    const at = [[-0.9, 0.2], [-0.35, 0.85], [0.3, 0.55], [0.85, 1.15], [0.15, 1.6], [-0.7, 1.5], [1.15, 0.35]];
+    const n = clamp(count, 0, 7);
+    at.forEach(([x, y], i) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(i < n ? 0.17 : 0.09, 14, 10), new THREE.MeshBasicMaterial({ color: i < n ? '#ffd873' : '#dbe5f6' }));
+      m.position.set(x, y, 0);
+      this.starSign.add(m);
+      if (i && i < n) {
+        const [px, py] = at[i - 1];
+        const len = Math.hypot(x - px, y - py);
+        const line = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, len, 6), new THREE.MeshBasicMaterial({ color: '#ffe9b0' }));
+        line.position.set((x + px) / 2, (y + py) / 2, 0);
+        line.rotation.z = Math.atan2(y - py, x - px) - Math.PI / 2;
+        this.starSign.add(line);
+      }
+    });
+  }
+
+  /** 남은 날이 적을수록 혜성이 가까이, 크게 보입니다. */
+  setComets(days: number[]) {
+    disposeTree(this.comets);
+    this.comets.clear();
+    days.slice(0, 5).forEach((d, i) => {
+      const g = new THREE.Group();
+      const near = clamp(1 - d / 150, 0.12, 1);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), new THREE.MeshBasicMaterial({ color: '#ffd873' }));
+      g.add(head);
+      for (let k = 1; k < 6; k++) {
+        const t = new THREE.Mesh(new THREE.SphereGeometry(0.36 - k * 0.055, 14, 10), new THREE.MeshBasicMaterial({ color: k < 3 ? '#ffe3a0' : '#fbf1d8' }));
+        t.position.set(k * 0.42, k * 0.27, 0);
+        g.add(t);
+      }
+      g.scale.setScalar(0.5 + near * 0.85);
+      const a = deg([24, -26, 48, -52, 2][i]);
+      const far = 13 - near * 4;
+      g.position.set(Math.sin(a) * far * 0.55, R + 5.4 + (1 - near) * 2.2 + (i % 2) * 1.3, Math.cos(a) * far * 0.45);
+      g.rotation.y = a;
+      this.comets.add(g);
+    });
+  }
+
+  /** 붕어빵: 모두 수레로 몰려와 신나 합니다. */
+  treat() {
+    this.party = { at: dir(PLACES.snack[0], PLACES.snack[1]), left: 7 };
+    this.crowd.forEach((c) => {
+      c.goal = null;
+      c.wait = Math.random() * 0.5;
+    });
+  }
+
+  /** 구조할 때마다 다른 동료가 기다립니다. */
+  setMate(n: number) {
+    this.mate?.dress(crowdLook(n * 7 + 3));
+  }
+
   /** 매수 이유 캡슐 개수만큼 땅에 꽂힌 보관통을 보여 줍니다. */
   setReasons(count: number) {
     disposeTree(this.pods);
@@ -902,17 +1212,22 @@ export class SpaceEngine {
   }
 
   goSpot(spot: Spot, then: () => void) {
-    const at: Record<Spot, THREE.Vector3> = {
-      rope: dir(16, -58), base: dir(31, 47), reason: dir(43, 24), elevator: dir(13, 30), flag: dir(39, -15), satellite: dir(24, -20),
-    };
-    if (spot === 'satellite') return then();
-    this.walk(this.player, at[spot], then);
+    this.turnTo(PLACES[spot][3] || PLACES[spot][1]);
+    if (spot === 'satellite' || spot === 'telescope') return then();
+    this.walk(this.player, dir(PLACES[spot][0], PLACES[spot][1]), then);
+  }
+  /** 가까운 쪽으로 돌아 그 장소를 앞에 둡니다. */
+  private turnTo(phi: number) {
+    const target = deg(Math.abs(phi) < 75 ? phi * 0.3 : phi);
+    const turn = Math.PI * 2;
+    this.spin = 0;
+    this.yawTo = this.yaw + ((((target - this.yaw + Math.PI) % turn) + turn) % turn) - Math.PI;
   }
 
   startPull() {
     if (!this.spec) return;
     this.pulling = true;
-    this.yawTo = 0;
+    this.turnTo(0.001);
     this.placeLabels();
     this.walk(this.player, dir(42, -58), () => {
       this.player.hero.pose = 'pull';
@@ -922,7 +1237,7 @@ export class SpaceEngine {
   stopPull() {
     this.pulling = false;
     this.player.hero.pose = 'idle';
-    this.player.face.set(0, 0, 1);
+    this.player.face.copy(this.toCam());
     this.placeLabels();
   }
   /** 영차 한 번 */
@@ -968,20 +1283,23 @@ export class SpaceEngine {
     if ((this.herdWait -= dt) < 0) {
       this.herdWait = 5 + Math.random() * 3;
       const g = Math.floor(Math.random() * 2);
-      this.herdGoal[g] = dir(27 + Math.random() * 20, -30 + Math.random() * 72);
+      this.herdGoal[g] = dir(27 + Math.random() * 18, (this.yaw * 180) / Math.PI - 36 + Math.random() * 72);
       this.crowd.forEach((c) => c.herd === g + 1 && (c.wait = Math.random() * 0.9));
     }
+    if (this.party && (this.party.left -= dt) < 0) this.party = null;
     const push = new THREE.Vector3();
     const list = this.crowd;
     for (let i = 0; i < list.length; i++) {
       const c = list[i];
       const party = this.finishing && this.progress < 0.05;
       if (!c.goal && (c.wait -= dt) < 0) {
-        const home = c.herd === 0 ? this.player.at : this.herdGoal[c.herd - 1];
-        const goal = home.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.34, 0, (Math.random() - 0.35) * 0.3)).normalize();
+        const home = this.party ? this.party.at : c.herd === 0 ? this.player.at : this.herdGoal[c.herd - 1];
+        const a = Math.random() * Math.PI * 2;
+        const far = (c.herd === 0 ? 0.2 : 0.06) + Math.random() * 0.18;
+        const goal = home.clone().add(new THREE.Vector3(Math.cos(a) * far, 0, Math.sin(a) * far)).normalize();
         if (goal.angleTo(c.at) > 0.13) this.walk(c, goal, () => {
-          c.hero.pose = Math.random() < 0.3 ? 'cheer' : Math.random() < 0.3 ? 'wave' : 'idle';
-          c.face.set(Math.random() - 0.5, 0, 1);
+          c.hero.pose = this.party || Math.random() < 0.3 ? 'cheer' : Math.random() < 0.3 ? 'wave' : 'idle';
+          c.face.copy(this.toCam()).addScaledVector(this.side(1), Math.random() - 0.5);
         });
         c.wait = c.herd === 0 ? 0.4 + Math.random() * 1.2 : 1.5 + Math.random() * 4;
       }
@@ -990,8 +1308,9 @@ export class SpaceEngine {
         const o = j === list.length ? this.player : list[j];
         push.subVectors(c.at, o.at);
         const d = push.length();
-        if (d > 0.0001 && d < 0.088) {
-          push.multiplyScalar(((0.088 - d) / d) * Math.min(1, dt * 6));
+        const room = o === this.player ? 0.15 : 0.09;
+        if (d > 0.0001 && d < room) {
+          push.multiplyScalar(((room - d) / d) * Math.min(1, dt * 6));
           c.at.add(push).normalize();
           if (o !== this.player) o.at.sub(push).normalize();
         }
@@ -1000,7 +1319,14 @@ export class SpaceEngine {
       this.stepWalker(c, dt);
       c.hero.update(dt);
     }
-    this.clouds.forEach((k, i) => (k.position.x = k.userData.x + Math.sin(this.last / 5200 + i) * 0.8));
+    const eye = this.toCam();
+    this.clouds.forEach((k, i) => {
+      k.position.x = k.userData.x + Math.sin(this.last / 5200 + i) * 0.8;
+      // 화면 앞을 가리는 구름은 스르르 작아집니다.
+      const ahead = (k.position.x * eye.x + k.position.z * eye.z) / Math.hypot(k.position.x, k.position.z);
+      const size = k.scale.x + ((ahead > 0.05 ? 0.001 : 1) - k.scale.x) * Math.min(1, dt * 4);
+      k.scale.setScalar(size);
+    });
   }
 
   private stepWalker(wk: Walker, dt: number) {
@@ -1014,18 +1340,26 @@ export class SpaceEngine {
         wk.hero.pose = 'idle';
         const f = wk.onArrive;
         wk.onArrive = undefined;
-        if (wk === this.player) wk.face.set(0, 0, 1);
+        if (wk === this.player) wk.face.copy(this.toCam());
         f?.();
       } else {
         axis.normalize();
         // 엘리베이터 기둥을 뚫고 지나가지 않게 살짝 돌아갑니다.
         wk.at.applyAxisAngle(axis, step);
-        if (wk.at.y > 0.984) {
-          const flat = new THREE.Vector3(wk.at.x, 0, wk.at.z);
-          if (flat.lengthSq() < 1e-6) flat.set(0.1, 0, 1);
-          flat.z += 0.03;
-          flat.normalize().multiplyScalar(Math.sqrt(1 - 0.984 ** 2));
-          wk.at.set(flat.x, 0.984, flat.z).normalize();
+        if (wk.at.y > 0.976) {
+          const turn = Math.PI * 2;
+          const now = Math.atan2(wk.at.x, wk.at.z);
+          const to = Math.atan2(wk.goal.x, wk.goal.z);
+          const gap = ((((to - now + Math.PI) % turn) + turn) % turn) - Math.PI;
+          const rim = Math.sqrt(1 - 0.976 ** 2);
+          const next = now + Math.sign(gap || 1) * Math.min(Math.abs(gap), step / rim);
+          const before = wk.at.clone();
+          wk.at.set(Math.sin(next) * rim, 0.976, Math.cos(next) * rim).normalize();
+          // 목표가 바로 바깥쪽이면 한 걸음 빠져나옵니다.
+          if (Math.abs(gap) < 0.05) wk.at.lerp(wk.goal, 0.08).normalize();
+          wk.face.subVectors(wk.at, before);
+          this.stand(wk.hero.root, wk.at, wk.face);
+          return;
         }
         wk.face.crossVectors(axis, wk.at);
       }
@@ -1130,6 +1464,7 @@ export class SpaceEngine {
     this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
     this.canvas.setPointerCapture(e.pointerId);
     this.scrollV = 0;
+    this.spin = 0;
   };
   private onMove = (e: PointerEvent) => {
     const d = this.drag;
@@ -1144,11 +1479,17 @@ export class SpaceEngine {
       this.scrollY = clamp(this.scrollY + dy * k, this.mapBottom, 0);
       this.scrollV = dy * k * 60;
     } else if (this.view === 'planet' && !this.pulling) {
-      this.yawTo = clamp(this.yawTo - dx * 0.006, -1.1, 1.1);
+      this.yawTo -= dx * 0.0075;
+      this.spin = -dx * 0.0075 * 55;
     } else if (this.view === 'hero') {
       this.mapHero.root.rotation.y += dx * 0.012;
     }
   };
+  /** 키보드·버튼으로 돌리기 */
+  rotate(by: number) {
+    this.spin = 0;
+    this.yawTo += by;
+  }
   private onUp = (e: PointerEvent) => {
     const d = this.drag;
     this.drag = null;
@@ -1196,11 +1537,35 @@ export class SpaceEngine {
     }
   }
 
+  /** 느린 기기에서는 해상도 → 대원 수 → 그림자 순으로 가볍게 합니다. */
+  private watchSpeed(ms: number) {
+    if (this.lockQuality || this.quality >= 3 || this.view !== 'planet' || ms > 1000) return;
+    this.frames++;
+    if (this.frames <= 40) return;
+    this.frameSum += ms;
+    if (this.frames < 130) return;
+    const avg = this.frameSum / 90;
+    this.frames = 0;
+    this.frameSum = 0;
+    if (avg < 30) return;
+    this.quality++;
+    if (this.quality === 1) this.resize();
+    else if (this.quality === 2) {
+      this.crowd.splice(Math.ceil(this.crowd.length * 0.6)).forEach((c) => {
+        this.world.remove(c.hero.root);
+        c.hero.dispose();
+      });
+    } else {
+      this.sun.castShadow = false;
+    }
+  }
+
   // ── 매 프레임 ─────────────────────────────────────────────────────────
   private loop(now: number) {
     this.raf = requestAnimationFrame(this.loop);
     if (document.hidden) return;
     const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016);
+    this.watchSpeed(now - this.last);
     this.last = now;
     for (const t of [...this.tweens]) {
       t.t += dt;
@@ -1255,18 +1620,27 @@ export class SpaceEngine {
         }
         this.placeCapsule();
       }
-      const wheel = this.tower.getObjectByName('wheel');
+      const wheel = this.station ? undefined : this.tower.getObjectByName('wheel');
       if (wheel) wheel.rotation.z = this.capsule.position.y * 3;
-      const cloth = this.flag.getObjectByName('cloth') as THREE.Mesh | undefined;
+      const cloth = this.station ? undefined : (this.flag.getObjectByName('cloth') as THREE.Mesh | undefined);
       if (cloth) {
         const a = cloth.geometry.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(sec * 3 + a.getX(i) * 4) * 0.07 * a.getX(i));
         a.needsUpdate = true;
       }
       this.satellite.position.y = R + 6.5 + Math.sin(sec * 0.6) * 0.18;
+      if (!this.drag && Math.abs(this.spin) > 0.01) {
+        this.yawTo += this.spin * dt;
+        this.spin *= Math.exp(-dt * 2.6);
+      }
       this.yaw += (this.yawTo - this.yaw) * Math.min(1, dt * 7);
+      this.scope.rotation.y = this.yaw + Math.sin(sec * 0.25) * 0.5;
+      this.comets.children.forEach((k, i) => (k.position.x += Math.sin(sec * 0.7 + i) * 0.002));
+      this.guides.forEach((h) => h.update(dt));
       const tall = aspect < 0.8;
-      const goal = this.pulling
+      const goal = this.station
+        ? tall ? [0, R + 0.1, 24.5, 4.8] : [0, R + 0.5, 18.5, 4.2]
+        : this.pulling
         ? tall ? [-1.2, R - 1.2, 24.5, 1.5] : [2.2, R + 2.4, 20, 2.5]
         : tall ? [0, R + 1.5, 23.5, 3.4] : [0, R + 1.3, aspect < 1.15 ? 23 : 21.5, 3];
       const ck = this.reduce ? 1 : Math.min(1, dt * 3.5);
@@ -1285,11 +1659,12 @@ export class SpaceEngine {
     }
 
     const v = new THREE.Vector3();
-    for (const { el, pos } of this.labels.values()) {
+    const front = cam.position.clone().normalize();
+    for (const { el, pos, normal } of this.labels.values()) {
       const p = pos();
       if (!p) continue;
       v.copy(p).project(cam);
-      const off = v.z > 1 || Math.abs(v.x) > 1.25 || Math.abs(v.y) > 1.2;
+      const off = v.z > 1 || Math.abs(v.x) > 1.25 || Math.abs(v.y) > 1.2 || (normal !== undefined && normal.dot(front) < 0.4);
       el.style.visibility = off ? 'hidden' : 'visible';
       if (!off) {
         const half = el.offsetWidth / 2;

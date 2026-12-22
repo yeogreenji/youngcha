@@ -24,7 +24,7 @@ export function ToolsPanel({ crew, mindGuard }: { crew: Crew; mindGuard: boolean
   return (
     <div className="rounded-lg border border-line bg-surface shadow-card">
       <div className="border-b border-line p-2.5">
-        <p className="flex items-center gap-1.5 text-[10.5px] font-black tracking-wide text-ink-muted">
+        <p className="flex items-center gap-1.5 text-[13px] font-black tracking-wide text-ink-muted">
           <Wrench className="size-3.5" aria-hidden="true" />
           {t('chat.toolsLabel')}
         </p>
@@ -42,7 +42,7 @@ export function ToolsPanel({ crew, mindGuard }: { crew: Crew; mindGuard: boolean
               data-testid={`tool-${key}`}
               onClick={() => setTool(key)}
               className={cn(
-                'flex items-center justify-center gap-1 rounded-pill px-1.5 py-1.5 text-[10.5px] font-bold transition-colors',
+                'flex items-center justify-center gap-1 rounded-pill px-1.5 py-1.5 text-[13px] font-bold transition-colors',
                 tool === key ? 'bg-surface text-primary shadow-card' : 'text-ink-muted hover:text-ink',
               )}
             >
@@ -67,18 +67,18 @@ function NewsPanel() {
   return (
     <div>
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[13px] font-black text-ink">{t('compass.news.title')}</h3>
+        <h3 className="text-[15px] font-black text-ink">{t('compass.news.title')}</h3>
         <SampleTag label={t('compass.news.sample')} />
       </div>
-      <p className="mt-1 text-[10.5px] leading-relaxed text-ink-muted">{t('compass.news.body')}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">{t('compass.news.body')}</p>
 
       <div className="mt-2 space-y-2">
         {newsBriefs.map((brief) => (
           <article key={brief.id} className="rounded-md border border-line bg-surface-2/60 p-2.5">
-            <p className="text-[10.5px] font-bold text-primary">{l(brief.topic)}</p>
+            <p className="text-[13px] font-bold text-primary">{l(brief.topic)}</p>
             <ul className="mt-1 space-y-1">
               {brief.lines.map((line, index) => (
-                <li key={index} className="flex gap-1.5 text-[11px] leading-relaxed text-ink-soft">
+                <li key={index} className="flex gap-1.5 text-[14px] leading-relaxed text-ink-soft">
                   <span aria-hidden="true" className="mt-0.5 size-1 shrink-0 rounded-pill bg-line-strong" />
                   {l(line)}
                 </li>

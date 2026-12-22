@@ -17,7 +17,7 @@ export function SectionTitle({
 }) {
   return (
     <div className={cn('mb-2 flex items-baseline justify-between gap-3', className)}>
-      <h2 className="text-[13px] font-bold tracking-wide text-ink-soft">{children}</h2>
+      <h2 className="text-[15px] font-bold tracking-wide text-ink-soft">{children}</h2>
       {action}
     </div>
   );
@@ -29,7 +29,7 @@ export function SampleTag({ label, className }: { label?: string; className?: st
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-pill border border-accent/45 bg-accent-soft px-2 py-0.5 text-[10px] font-bold tracking-wide text-accent-ink',
+        'inline-flex shrink-0 items-center gap-1 rounded-pill border border-accent/45 bg-accent-soft px-2 py-0.5 text-[13px] font-bold tracking-wide text-accent-ink',
         className,
       )}
     >
@@ -58,7 +58,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-semibold',
+        'inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[14px] font-semibold',
         tones[tone],
         className,
       )}

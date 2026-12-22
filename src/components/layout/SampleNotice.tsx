@@ -13,7 +13,7 @@ export function SampleNotice({ open, onToggle }: { open: boolean; onToggle: () =
       <button
         type="button"
         onClick={onToggle}
-        className="mb-3 inline-flex items-center gap-1.5 rounded-pill border border-accent/50 bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent-ink"
+        className="mb-3 inline-flex items-center gap-1.5 rounded-pill border border-accent/50 bg-accent-soft px-2.5 py-1 text-[14px] font-bold text-accent-ink"
       >
         <Info className="size-3.5" aria-hidden="true" />
         {t('notice.sample.show')}
@@ -25,8 +25,8 @@ export function SampleNotice({ open, onToggle }: { open: boolean; onToggle: () =
     <div className="mb-4 flex items-start gap-3 rounded-lg border border-accent/45 bg-accent-soft/70 p-3 sm:p-3.5">
       <Info className="mt-0.5 size-4 shrink-0 text-accent-ink" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] font-bold text-accent-ink">{t('notice.sample.title')}</p>
-        <p className="mt-0.5 text-[12px] leading-relaxed text-accent-ink/85">{t('notice.sample.body')}</p>
+        <p className="text-[15px] font-bold text-accent-ink">{t('notice.sample.title')}</p>
+        <p className="mt-0.5 text-[15px] leading-relaxed text-accent-ink/85">{t('notice.sample.body')}</p>
       </div>
       <button
         type="button"

@@ -41,3 +41,16 @@ export const stockSearch = {
 export const crewChat = {
   status: 'sample-only' as const,
 };
+
+export interface UsStock { ticker: string; name: string; exchange: string }
+/** 미국 종목 찾기. 서버를 쓸 수 없으면 null 을 돌려주고, 화면은 직접 입력으로 이어집니다. */
+export async function findUsStocks(q: string, signal?: AbortSignal): Promise<UsStock[] | null> {
+  try {
+    const response = await fetch(`/api/stocks?q=${encodeURIComponent(q)}`, { signal });
+    if (!response.ok) return null;
+    const json = (await response.json()) as { ok: boolean; items: UsStock[] };
+    return json.ok ? json.items : null;
+  } catch {
+    return null;
+  }
+}

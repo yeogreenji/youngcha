@@ -23,8 +23,8 @@ export function AppHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-paper/90 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center gap-3 px-4 sm:px-6">
+    <header className="sp-ui sticky top-0 z-30 border-b border-line/80 bg-paper/90 backdrop-blur">
+      <div className="mx-auto flex h-16 w-full short:h-12 max-w-[1240px] items-center gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
@@ -38,12 +38,12 @@ export function AppHeader({
           </span>
           <div className="min-w-0">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[17px] leading-none font-black tracking-tight text-ink">{t('app.name')}</span>
-              <span className="hidden text-[10px] font-bold tracking-[0.14em] text-ink-muted sm:inline">
+              <span className="text-[22px] leading-none text-ink">{t('app.name')}</span>
+              <span className="hidden text-[13px] font-bold tracking-[0.14em] text-ink-muted sm:inline">
                 {t('app.nameEn')}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-[11px] leading-tight text-ink-muted">{t('app.tagline')}</p>
+            <p className="mt-0.5 hidden truncate sm:block text-[14px] leading-tight text-ink-muted">{t('app.tagline')}</p>
           </div>
         </div>
 
@@ -57,7 +57,7 @@ export function AppHeader({
               aria-current={tab === key ? 'page' : undefined}
               data-testid={`tab-${key}`}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[13px] font-bold transition-colors',
+                'inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[15px] font-bold transition-colors',
                 tab === key ? 'bg-primary text-white shadow-card' : 'text-ink-soft hover:bg-surface hover:text-ink',
               )}
             >
@@ -75,7 +75,7 @@ export function AppHeader({
             aria-label={mindGuard ? t('app.mindGuardOnAria') : t('app.mindGuardOffAria')}
             data-testid="mind-guard"
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-pill border px-2 py-1.5 text-[11px] font-bold whitespace-nowrap transition-colors',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-pill border px-2 py-1.5 text-[14px] font-bold whitespace-nowrap transition-colors',
               mindGuard
                 ? 'border-primary bg-primary-soft text-primary'
                 : 'border-line bg-surface text-ink-muted hover:text-ink',
@@ -83,7 +83,7 @@ export function AppHeader({
           >
             {mindGuard ? <ShieldCheck className="size-4" aria-hidden="true" /> : <ShieldOff className="size-4" aria-hidden="true" />}
             <span className="hidden whitespace-nowrap sm:inline">{t('app.mindGuard')}</span>
-            <span className={cn('rounded-pill px-1.5 py-0.5 text-[10px] whitespace-nowrap', mindGuard ? 'bg-primary text-white' : 'bg-surface-2 text-ink-muted')}>
+            <span className={cn('rounded-pill px-1.5 py-0.5 text-[13px] whitespace-nowrap', mindGuard ? 'bg-primary text-white' : 'bg-surface-2 text-ink-muted')}>
               {mindGuard ? t('app.mindGuardOn') : t('app.mindGuardOff')}
             </span>
           </button>
@@ -101,7 +101,7 @@ export function AppHeader({
                 aria-pressed={lang === code}
                 data-testid={`lang-${code}`}
                 className={cn(
-                  'rounded-pill px-2 py-1 text-[11px] font-bold',
+                  'rounded-pill px-2 py-1 text-[14px] font-bold',
                   lang === code ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink',
                 )}
               >

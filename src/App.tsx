@@ -11,6 +11,7 @@ import { fetchHealth } from './api/client';
 import { S } from './i18n/space';
 import type { Lang } from './types';
 
+const CompassSpace = lazy(() => import('./components/space/CompassSpace'));
 const SpaceScreen = lazy(() => import('./components/space/SpaceScreen'));
 
 type ApiStatus = 'checking' | 'ok' | 'off';
@@ -67,24 +68,32 @@ function Shell() {
   const apiLabel =
     apiStatus === 'ok' ? t('api.status.ok') : apiStatus === 'checking' ? t('api.status.checking') : t('api.status.off');
 
-  if (tab === 'rescue' && mode === '3d') {
+  const fail = (bad?: boolean) => {
+    setFailed(Boolean(bad));
+    setMode('list');
+  };
+
+  if (mode === '3d') {
     return (
       <div className="flex h-dvh flex-col overflow-hidden bg-paper text-ink">
         <AppHeader tab={tab} onTabChange={changeTab} mindGuard={mindGuard} onToggleMindGuard={() => setMindGuard(!mindGuard)} />
         <main className="flex min-h-0 flex-1 flex-col">
           <Suspense fallback={<p className="grid flex-1 place-items-center bg-[#3b5088] text-[17px] font-bold text-surface">{l(S.loading)}</p>}>
+            {tab === 'compass' ? (
+              <CompassSpace favorites={favorites} onOpenCrew={openCrew} onMap={() => changeTab('rescue')} onFail={() => fail(true)} />
+            ) : (
             <SpaceScreen
+              favorites={favorites}
+              onToggleFavorite={toggleFavorite}
               mindGuard={mindGuard}
               openId={openId}
               onOpened={opened}
-              onList={(bad) => {
-                setFailed(Boolean(bad));
-                setMode('list');
-              }}
+              onList={fail}
             />
+            )}
           </Suspense>
         </main>
-        <p className="bg-surface px-3 py-1.5 text-center text-[12px] text-ink-soft">{l(S.npcNote)} {l(S.notAdvice)}</p>
+        <p className="bg-surface px-2 py-1.5 text-center text-[13px] tracking-tight text-ink-soft short:hidden">{l(S.npcNote)} {l(S.notAdvice)}</p>
         <div className="h-16 shrink-0 md:hidden" />
         <TabBar tab={tab} onTabChange={changeTab} />
       </div>
@@ -121,8 +130,8 @@ function Shell() {
 
       <footer className="mt-auto border-t border-line bg-surface/60 pb-24 md:pb-6">
         <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-1 px-4 py-5 sm:px-5">
-          <p className="text-[10.5px] leading-relaxed text-ink-soft">{t('notice.footer')}</p>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-muted">
+          <p className="text-[13px] leading-relaxed text-ink-soft">{t('notice.footer')}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted">
             <span className="inline-flex items-center gap-1">
               <span
                 aria-hidden="true"
@@ -133,7 +142,7 @@ function Shell() {
             <span aria-hidden="true">·</span>
             <span>{t('app.tagline')}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono">v0.3.0 · preview</span>
+            <span className="font-mono">v0.4.0</span>
           </p>
         </div>
       </footer>

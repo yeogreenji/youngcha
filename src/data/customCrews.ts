@@ -9,10 +9,15 @@ export interface CustomCrew extends Crew {
 
 /** 종목번호 모양인지만 봅니다. 실제 상장 여부는 아직 확인하지 못합니다. */
 export function parseCode(input: string): { code: string; market: Market } | null {
-  const v = input.trim().toUpperCase();
+  const v = padCode(input.trim().toUpperCase());
   if (/^\d[0-9A-Z]{5}$/.test(v)) return { code: v, market: 'KR' };
   if (/^[A-Z]{1,5}(\.[A-Z])?$/.test(v)) return { code: v, market: 'US' };
   return null;
+}
+
+/** 앞자리 0을 빼고 친 한국 종목번호를 여섯 자리로 채웁니다. 5930 → 005930 */
+export function padCode(v: string): string {
+  return /^\d{4,5}$/.test(v) ? v.padStart(6, '0') : v;
 }
 
 export function seedOf(text: string): number {
